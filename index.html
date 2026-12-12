@@ -3786,7 +3786,7 @@ const wifeName=()=>S.flags.newwife&&NEWWIFE[S.flags.newwife]?NEWWIFE[S.flags.new
 // what the world calls your wife, by what you have been made
 function wifeStyle(){
  const f=wifeName(),h=S.honour||0;
- if(S.flags.married&&has("courtesy")&&h<3)return "Lady "+S.name+" ("+f+")";
+ if(S.flags.married&&has("courtesy")&&h<2)return "Lady "+S.name+" ("+f+")";
  if(!S.flags.married||!(S.bath||h>=1))return f;
  const t=h>=4?"Countess "+(S.title?"of "+S.title:surname()):h===3?"Viscountess "+vTitle():"Lady "+surname();
  return t+" ("+f+")";
@@ -10926,7 +10926,7 @@ function condText(c){return [c.hurt?`You are laid up: no work aloft or in boats 
 const leadBar=()=>S.cond&&S.cond.hurt?"you are laid up":"";
 const leadButton=k=>`<button class="byfav byfav-press" data-act="lead" data-k="${k}"${leadBar()?" disabled":""}>Lead it yourself, whatever it costs: make it certain</button>`;
 // how you are styled before you command: a lord's younger son is never plain Mr
-const early=rank=>(rank==="Midshipman"?(has("courtesy")?"":"Mr "):rank+" ")+(has("courtesy")?"Lord ":"")+S.name;
+const early=rank=>(rank==="Midshipman"?(has("courtesy")?"":"Mr "):rank+" ")+(has("courtesy")?"Lord ":"")+(has("courtesy")&&(S.honour||0)>=2?surname():S.name);
 // a favour buys a shore matter, never an action at sea
 const navalScene=(sc,T)=>S.part<3&&!!(sc.incident||(sc.map&&sc.map!=="portsmouth")||(!sc.map&&/^HM /.test(T.ship||"")&&T.map&&T.map!=="portsmouth"));
 // a small chart of where you are, shown under a picture when the place matters
