@@ -927,6 +927,7 @@ function startPart2(){
  delete S.flags.dr;
  const late=S.done&&S.attempts>2;
  Object.assign(S,{part:2,turn:late?2:0,step:0,men:48+Math.round(S.m/4)+Math.min(2,S.flags.lowerdeck||0)*5,d:Math.round(S.r/4),cond:{},pending:null,note:"",done2:null,flags2:true});
+{const f=.22*(typeof sev==="function"?sev():.7);S.s=Math.max(0,Math.round(S.s*(1-f)));S.n=Math.max(0,Math.round(S.n*(1-f)))}
  S.p+=60;if(has("jack"))S.men=Math.min(100,S.men+10);save();turnView();
 }
 // thresholds fall as the war goes on; unfinished storylines follow you into command
@@ -6595,6 +6596,8 @@ const ORDERS={
  paint:{n:"Appearance",opts:[["Dockyard yellow, where it has not worn off",0,{smart:-5}],["Keep her smart",6,{smart:3}],["Gilding, blacking and brasswork",16,{smart:9}]]}
 };
 const PURSERS={lamb:["Mr Lamb","Honest to the ounce, and slow."],gilpin:["Mr Gilpin","Finds money where there was none. It is best not to ask where."]};
+// a new appointment to a ship of the same sort: you bring a few of your own people, and the rest are strangers
+const newBerth=()=>{if(S.part===3)S.men=Math.max(0,S.men-Math.round(4*(typeof sev==="function"?sev():.7)))};
 const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
 const newShip=()=>({fund:ALLOW[S.rank]||24,hull:60+Math.floor(Math.random()*20),stores:70,gun:40,smart:45,food:1,powder:0,paint:0,purser:"lamb",bad:0,since:0,audit:0,rank:S.rank,say:""});
 const ship=()=>S.ship||(S.ship=newShip());
@@ -9029,7 +9032,7 @@ function ruinNext(){
  const r=S.ruin;
  if(r.s===9){
   S.bath=r.bath||S.bath;delete S.ruin;S.since=0;S.flagQ=Math.max(S.flagQ,S.q+6);
-  if(S.ship){const bad=S.ship.bad;S.commission=(S.commission||0)+1;S.ship=newShip();S.ship.bad=bad;S.ship.audit=1}
+  if(S.ship){const bad=S.ship.bad;S.commission=(S.commission||0)+1;newBerth();S.ship=newShip();S.ship.bad=bad;S.ship.audit=1}
   return advance3();
  }
  if(r.end){S.over="struck";S.cur=null;S.ruinEnd=1;return}
@@ -9297,7 +9300,7 @@ function hpTick(){
  }else{
   if(inDebtBar())return "";
   const p=peace?.1+i*.2:.3+i*.35;
-  if(Math.random()<p){S.hp=0;S.hpEnd=S.q;S.commission=(S.commission||0)+1;S.ship=newShip();S.ship.bad=S.shipBad||0;S.ship.audit=1;S.loc={at:"C",until:S.q+3};S.hpScene="hp_on";return ""}
+  if(Math.random()<p){S.hp=0;S.hpEnd=S.q;S.commission=(S.commission||0)+1;newBerth();S.ship=newShip();S.ship.bad=S.shipBad||0;S.ship.audit=1;S.loc={at:"C",until:S.q+3};S.hpScene="hp_on";return ""}
  }
  return "";
 }
@@ -9348,14 +9351,17 @@ function statDrift(){
  if(S.men>78&&Math.random()<.4)S.men--;if(S.h>80&&Math.random()<.45)S.h--;
 }
 // each step up is a harder station, and a man distinguished in one rank is only undistinguished in the next
-const PROMO={0:{d:.85,s:-3,n:-3,c:-2,r:-4,men:-6},1:{d:.85,c:-3,n:-2,s:-2,r:-5,men:-8},2:{d:.88,c:-3,n:-2,s:-2,r:-3,men:-8},3:{d:.85,c:-8,r:-6,men:-6}};
+// a new rank is a new job: seamanship and command are re-based as a share of what you had, navigation stays the same
+// skill once you have a ship of your own, and the ship's company falls by the size of the jump in ship
+const PROMO={0:{d:.85,ps:.22,pn:.22,pc:.15,r:-2,men:-6},1:{d:.85,ps:.15,pc:.15,r:-2,men:-10},2:{d:.88,ps:.15,pc:.15,men:-14},3:{d:.85,pc:.12,r:-3,men:-5}};
+const CLASSES=["sloop","frigate","ship of the line","flagship"];
 function promoHit(){
  if(S.part!==3||S.retired)return;
  const prev=S.rkPrev===undefined?-1:S.rkPrev;if(S.rank<=prev)return;
  S.rkPrev=S.rank;const p=PROMO[S.rank];if(!p)return;
- S.d=Math.round((S.d||0)*(1-(1-p.d)*sev()));for(const k of "sncr") if(p[k])S[k]=Math.max(0,S[k]+Math.round(p[k]*sev()));if(p.men)S.men=Math.max(0,S.men+Math.round(p.men*sev()));
- if(p.r)S.r=Math.max(0,S.r);S.base=worth();
- let m=S.rank===0?"A commander’s own sloop is harder to handle than anything you were lieutenant in, and your earlier name counts for less now.":S.rank===3?"":"A larger ship and a higher rank ask more than the last, and the credit you had was for what you were then. Your people are strangers, and you are a stranger to them.";
+ S.d=Math.round((S.d||0)*(1-(1-p.d)*sev()));for(const k of "snc") if(p["p"+k])S[k]=Math.max(0,Math.round(S[k]*(1-p["p"+k]*sev())));if(p.r)S.r=Math.max(0,S.r+Math.round(p.r*sev()));if(p.men)S.men=Math.max(0,S.men+Math.round(p.men*sev()));
+ S.base=worth();
+ let m=S.rank===0?"A commander’s own sloop is harder to handle than anything you were lieutenant in, and your earlier name counts for less now.":S.rank===3?"":"She is a "+CLASSES[S.rank]+", and a larger ship and a higher rank ask more than the last, and the credit you had was for what you were then. Your people are strangers, and you are a stranger to them.";
  if(S.rank===3){S.t=Math.round(S.s*.35+S.c*.25+8);S.g=Math.round(S.n*.3+S.i*.2+8);S.admCarried=1;
   m="You no longer handle a ship yourself. What is wanted of you now is tactics, strategy and authority, and these you must learn: your seamanship and navigation will not do it for you."}
  S.shipMsg=(S.shipMsg?S.shipMsg+" ":"")+m;
@@ -10786,7 +10792,7 @@ function pick0(k,fav){
  if(o.risk&&!went&&o.risk.sk&&fx){const st=S[o.risk.sk]||0,m=st<55?1.3:st>=80?.75:1;if(m!==1){fx=Object.assign({},fx);for(const q of ["men","r","h","i","s","c","n"])if(fx[q]<0)fx[q]=Math.min(-1,Math.round(fx[q]*m))}}
  if(typeof text==="function")text=text(S);
  let moved=false;const rankWas=S.rank,viceWas=S.vice;
- if(S.part===3&&S.rank<3&&/^(d18031|war[23])$/.test(S.cur)&&!S.flags.kepton){S.commission=(S.commission||0)+1;if(S.ship){const bad=S.ship.bad;S.ship=newShip();S.ship.bad=bad;S.ship.audit=1}text+=" You are appointed to the {ship}."+follows();moved=true}
+ if(S.part===3&&S.rank<3&&/^(d18031|war[23])$/.test(S.cur)&&!S.flags.kepton){S.commission=(S.commission||0)+1;if(S.ship){newBerth();const bad=S.ship.bad;S.ship=newShip();S.ship.bad=bad;S.ship.audit=1}text+=" You are appointed to the {ship}."+follows();moved=true}
  if(o.risk)text+=capWord(went);
  text+=cmEnd(o,went);if(S.part===3&&o.risk)text+=shipWear(went);
  const shown=heading(sc);
