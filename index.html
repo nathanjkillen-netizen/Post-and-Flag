@@ -3489,8 +3489,8 @@ const PLACES=Object.assign({d17991:"Acre",d18091:"Basque Roads",d18103:"Mauritiu
 for(const s of [...TURNS2.flatMap(t=>t.scenes),...Object.entries(EVENT).map(([k,s])=>(s.key=k,s))]){
  const d=DEEDS[s.key||s.h];if(d)for(const i in d)if(s.o[i])s.o[i].deed=d[i];
 }
-const BASE_NEED={knight:10,bart:22,baron:34,visc:45,earl:52};
-const NEED=new Proxy(BASE_NEED,{get:(t,k)=>t[k]+(lv().need[k]||0)});
+const BASE_NEED={knight:10,bart:22,baron:34,visc:45,earl:52,marq:62,duke:74};
+const NEED=new Proxy(BASE_NEED,{get:(t,k)=>t[k]+(lv().need[k]||0)+((k==="marq"||k==="duke")?(has("courtesy")?-10:0)+(S.diff==="easy"?-6:0):0)});
 // long and distinguished service counts for something besides single actions
 // a peerage is for a great action done as a flag officer, and a second for another
 const fdCount=()=>S.flagDeeds??(S.flagDeed?1:0);
@@ -3508,7 +3508,7 @@ function recordDeed(sc,o,good){
  return extra;
 }
 // ---- an honour withheld, and put right ----
-const LADDER=/^(knight|bart|baron|visc|earl)$/;
+const LADDER=/^(knight|bart|baron|visc|earl|marq|duke)$/;
 const againstYou=()=>(S.black||0)>=2||(favourOf()<0&&!strong());
 const greatLately=()=>S.greatQ!==undefined&&S.q-S.greatQ<=8;
 // a year at least, the Admiralty content, and no hostile ministry in the way
@@ -3533,9 +3533,9 @@ function grantHonour(k,title){
  S.honourQ=S.q;S.honourBig=S.bigDeed||0;
  if(k==="knight")S.bath=yr()<1815?"KB":"KCB";
  else if(k==="bart"){S.honour=Math.max(1,S.honour||0);S.bart=true}
- else{S.honour={baron:2,visc:3,earl:4}[k];if(S.flags.mp_w||S.flags.mp_g||S.flags.mp_verr){S.flags.was_mp=S.flags.mp_w?"w":S.flags.mp_g?"g":"v";S.flags.mp_w=S.flags.mp_g=S.flags.mp_verr=false}S.peerAt=S.deeds;S.peerFlag=fdCount();if(title)S.title=title}
+ else{S.honour={baron:2,visc:3,earl:4,marq:5,duke:6}[k];if(S.flags.mp_w||S.flags.mp_g||S.flags.mp_verr){S.flags.was_mp=S.flags.mp_w?"w":S.flags.mp_g?"g":"v";S.flags.mp_w=S.flags.mp_g=S.flags.mp_verr=false}S.peerAt=S.deeds;S.peerFlag=fdCount();if(title)S.title=title}
 }
-const GRADE={knight:"the Order of the Bath",bart:"a baronetcy",baron:"a barony",visc:"a viscounty",earl:"an earldom"};
+const GRADE={knight:"the Order of the Bath",bart:"a baronetcy",baron:"a barony",visc:"a viscounty",earl:"an earldom",marq:"a marquessate",duke:"a dukedom"};
 function rawHonour(){
  if(!part3())return null;
  if(S.honour>=3&&!S.vtitle)return "vname";
@@ -3554,6 +3554,8 @@ function rawHonour(){
  if(h<1&&r>=NEED.bart&&act)return "bart";
  if(S.rank===3&&h===2&&fresh&&flagFresh()&&r>=NEED.visc)return "visc";
  if(S.rank===3&&h===3&&fresh&&flagFresh()&&r>=NEED.earl)return "earl";
+ if(S.rank===3&&h===4&&fresh&&flagFresh()&&r>=NEED.marq)return "marq";
+ if(S.rank===3&&h===5&&fresh&&flagFresh()&&r>=NEED.duke)return "duke";
  if(S.rank===3&&S.bath==="KCB"&&S.flagDeed&&act&&r>=NEED.bart)return "gcb";
  return null;
 }
@@ -3561,10 +3563,10 @@ const surname=()=>S.name.split(" ").pop();
 const rankName=()=>S.ruinEnd||(S.ruin&&S.ruin.s>=2)?"Mr":S.yellow?"Rear-Admiral":S.rank===3?(S.full?"Admiral":S.vice?"Vice-Admiral":"Rear-Admiral"):broad()?"Commodore":S.rank>=1?"Captain":"Commander";
 function styled(){
  const h=S.honour||0,post=[h===1?"Bt":"",S.bath||"",h<2&&(S.flags.mp_w||S.flags.mp_g)&&!(S.ruin&&S.ruin.s>=2)?"MP":""].filter(Boolean).join(", ");
- const name=h>=2?["Lord ","Viscount ","Earl "][h-2]+(h===3?vTitle():surname()):(has("courtesy")?"Lord ":h===1||S.bath?"Sir ":"")+S.name;
+ const name=h>=2?["Lord ","Viscount ","Earl ","Marquess of ","Duke of "][h-2]+(h===3?vTitle():h>=5?(S.title||surname()):surname()):(has("courtesy")?"Lord ":h===1||S.bath?"Sir ":"")+S.name;
  return rankName()+" "+name+(post?", "+post:"");
 }
-const peerage=()=>S.honour===3&&S.vtitle?"Viscount "+S.vtitle:(S.honour>=2?["Baron","Viscount","Earl"][S.honour-2]+" "+surname()+(S.title?" of "+S.title:""):"");
+const peerage=()=>S.honour===3&&S.vtitle?"Viscount "+S.vtitle:(S.honour>=5?["Marquess","Duke"][S.honour-5]+" of "+(S.title||surname()):S.honour>=2?["Baron","Viscount","Earl"][S.honour-2]+" "+surname()+(S.title?" of "+S.title:""):"");
 const LADY1=[
  " Your wife is now Lady {s}, and tries it over to the looking glass when she thinks you are not by.",
  " Your wife is now Lady {s}. The first tradesman to address her so is paid on the spot, and the second is paid twice.",
@@ -3590,14 +3592,14 @@ const lady=k=>{if(!S.flags.married)return "";if(k&&!S.ladyFirst)S.ladyFirst=k;co
 // courtesy titles: one son, one daughter, and what the world calls them
 const VTITLES=["Wickham","Portchester","Rowner","Titchfield","Cams"];
 const vTitle=()=>S.vtitle||surname();
-const sonStyle=()=>S.honour===4?"Viscount "+vTitle():"the Honourable Edward "+surname();
+const sonStyle=()=>S.honour===6?"Marquess of "+vTitle():S.honour===5?"Earl of "+vTitle():S.honour===4?"Viscount "+vTitle():"the Honourable Edward "+surname();
 const HUSBAND={flag:"Lacey",survey:"Ingram",contract:"Brough",prisoner:"de Saint-Aubin",curate:"Dove",verrall:"Verrall",marine:"Tolland",yankee:"Starbuck"};
 const husband=()=>{const id=Object.keys(HUSBAND).find(i=>S.flags["wed_"+i]);return id?HUSBAND[id]:""};
 const missis=()=>husband()==="de Saint-Aubin"?"Madame ":"Mrs ";
 const cap1=t=>t?t[0].toUpperCase()+t.slice(1):t;
 // a married daughter is known by her husband's name
-const dauMarried=()=>{const m=husband();return m?(S.honour===4?"Lady Frances "+m:S.honour>=2?"the Honourable "+missis()+m:missis()+m):""};
-const dauStyle=()=>(S.honour===4?"Lady":"the Honourable")+" Frances "+surname();
+const dauMarried=()=>{const m=husband();return m?(S.honour>=4?"Lady Frances "+m:S.honour>=2?"the Honourable "+missis()+m:missis()+m):""};
+const dauStyle=()=>(S.honour>=4?"Lady":"the Honourable")+" Frances "+surname();
 const dauWed=()=>Object.keys(SUIT).some(id=>S.flags["wed_"+id]);
 function childStyles(){
  if((S.honour||0)<2)return [];
@@ -3608,8 +3610,8 @@ function childStyles(){
 }
 function styleLine(){
  return childStyles().map(([n,t])=>{
-  if(n==="Edward")return S.honour===4?"By courtesy Edward is "+t+".":"Edward is "+t+" on every envelope.";
-  if(dauWed())return S.honour===4?"Marriage has not stopped Frances being Lady Frances.":"Married as she is, Frances is still the Honourable.";
+  if(n==="Edward")return S.honour>=4?"By courtesy Edward is "+t+".":"Edward is "+t+" on every envelope.";
+  if(dauWed())return S.honour>=4?"Marriage has not stopped Frances being Lady Frances.":"Married as she is, Frances is still the Honourable.";
   return "Frances is "+t+", when she remembers to answer to it.";
  }).join(" ");
 }
@@ -3622,6 +3624,8 @@ function awardText(k){
  if(k==="baron")return {h:"A peerage",p:["A letter in the First Lord’s own hand. His Majesty proposes to raise you to the peerage, as a baron."+(S.rank<3?" For a captain this is very nearly unheard of.":"")+wide,"Parliament votes a pension to support the dignity. You must choose what you will be called."+lady("baron")+((sonBorn()||dauBorn())?" Your children will be styled the Honourable.":"")],o:places.map(t=>["Baron "+surname()+" of "+t,{r:8,i:10,h:8,p:-800},t])};
  if(k==="visc")return {h:"Viscount",p:["Fresh service, and a fresh mark of it. You are advanced to the rank of viscount, with an addition to your pension.","Lord Nelson, you recall, was a viscount before ever he saw Trafalgar. You try not to recall it too often."],o:[["Take your new seat",{r:7,i:8,h:5,p:-900}],["Ask that your officers be promoted as well",{r:5,men:10,m:12,p:-900}]]};
  if(k==="earl")return {h:"An earldom",p:["There is very little higher to which a sea officer may be raised. You are created an earl. A boy who joined with a guinea and a half now has a coronet, which does not fit.",S.flags.married?"Your wife is a countess. She says that she married a midshipman’s prospects and wishes it understood that she saw this coming.":"Harriet curtseys to you in the lane and then laughs until she has to sit down."],o:[["Accept for yourself and every Marigold",{r:10,h:10,men:8,m:10,p:-1200}]]};
+ if(k==="marq")return {h:"A marquessate",p:["It is a thing which has not been done for a sea officer, and the First Lord says so in the first line of his letter, and again in the last. His Majesty proposes to make you a marquess, above the earls and below the dukes, in recognition of services which the country does not know how else to repay.","The coronet has strawberry leaves and pearls in turn, and the heralds are thrilled."+(S.flags.married?" Your wife is a marchioness. She says that she has been told so twice and still looks round for someone else.":"")+((sonBorn()||dauBorn())?" Your eldest son will be an earl by courtesy, and your daughter Lady Frances.":"")],o:[["Accept it, and take your seat",{r:10,i:10,h:8,p:-1500}],["Accept it, and ask that your officers be rewarded too",{r:7,men:12,m:12,i:6,p:-1500}]]};
+ if(k==="duke")return {h:"A dukedom",p:["There are not many dukes, and until now none of them has come from the quarterdeck. The letter from the Prime Minister is three lines long and the Sovereign’s own note is two. You are to be a duke, with a pension to support the dignity and a seat in the Lords from which nobody can remove you.","It is the highest rank in the peerage short of the blood royal, and your wife is a duchess. She says that she married a midshipman’s prospects, and wishes it understood that she has never once been surprised."+((sonBorn()||dauBorn())?" Your eldest son will be a marquess by courtesy, and your daughter Lady Frances.":"")],o:[["Take your place at the top of the table",{r:12,i:12,h:10,p:-2000}],["Say that you would rather have the money spent on the fleet",{r:14,men:14,m:14,h:6,p:-800}]]};
  if(k==="vname"){const earl=S.honour===4;return {h:"What you will be called",p:[earl?"The heralds find that nobody has written down the name of the viscountcy you held before your earldom. Your eldest son uses it by courtesy for as long as you live.":"A viscount may keep his own name, as Nelson did, or take a territorial one, as Pellew did when he became Exmouth. Should you ever be raised higher, your eldest son will use it by courtesy.",!earl&&S.flags.married?"Your wife wishes it to be one she can spell when tired.":"The heralds wait, with their pens."],rec:"An earl’s eldest son was styled by one of his father’s lesser titles; his younger sons were Honourable and his daughters Lady.",o:[surname(),...VTITLES.filter(t=>t!==S.title&&t!==S.place&&t!==surname()).slice(0,2)].map(t=>["Viscount "+t,{},t])}}
  if(k==="slight"){const owed=rawHonour(),less=consolation(owed),why=(S.black||0)>=2?"Your name is not liked at the Admiralty at present":"Your opinions are not those of the men who sit at the Admiralty";
   return {h:"A bare line in the Gazette",p:["Your action is the talk of the fleet. Officers who have never met you assume that you will have "+GRADE[owed]+" for it. The Gazette gives you five lines, and spells your ship correctly.",why+". "+(less?"What was due is trimmed: you are offered "+GRADE[less]+" instead, as though that were generous.":"Nothing further is offered, and nobody will say why.")],
@@ -3738,7 +3742,7 @@ function armsSvg(a,kept,keptBart){
   o+=img("sup-"+l,50,top-60,300,460)+`<g transform="translate(1000,0) scale(-1,1)">${img("sup-"+r,50,top-60,300,460)}</g>`}
  o+=img(peer?"helm-peer":"helm-knight",320,225,360,top-225-(peer?75:-12));
  o+=img(K==="naval"?"naval-crown":"crest-"+K,360,10,280,K==="naval"?265:250);
- if(peer)o+=img("coronet-"+["baron","viscount","earl"][h-2],375,top-130,250,140);
+ if(peer)o+=img("coronet-"+["baron","viscount","earl","earl","earl"][h-2],375,top-130,250,140);
  o+=shieldSvg(F,CHARGES[a.c][1],top+170,hand)+scrollSvg(M[0],top+425);
  return `<svg class="arms" viewBox="0 0 1000 ${top+560}" role="img" aria-label="Your coat of arms: ${CHARGES[a.c][0].toLowerCase()}, ${F[0].toLowerCase()}; crest, ${CRESTS[a.k][1].toLowerCase()}; motto, ${M[0]}${hand?"; the red hand of a baronet":""}" style="display:block;width:100%;max-width:360px;max-height:52vh;height:auto;margin:.5rem auto">${o}</svg>`;
 }
@@ -3788,7 +3792,7 @@ function wifeStyle(){
  const f=wifeName(),h=S.honour||0;
  if(S.flags.married&&has("courtesy")&&h<2)return "Lady "+S.name+" ("+f+")";
  if(!S.flags.married||!(S.bath||h>=1))return f;
- const t=h>=4?"Countess "+(S.title?"of "+S.title:surname()):h===3?"Viscountess "+vTitle():"Lady "+surname();
+ const t=h===6?"Duchess of "+(S.title||surname()):h===5?"Marchioness of "+(S.title||surname()):h>=4?"Countess "+(S.title?"of "+S.title:surname()):h===3?"Viscountess "+vTitle():"Lady "+surname();
  return t+" ("+f+")";
 }
 const regard=v=>v>=6?"would follow you anywhere":v>=3?"thinks well of you":v>=0?"is well enough disposed":v>=-3?"is cool towards you":"does not forgive you";
