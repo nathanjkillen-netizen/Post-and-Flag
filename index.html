@@ -898,7 +898,7 @@ const DUTIES2=[
  {t:"Work up your seamanship and navigation",fx:{s:5,n:5,i:-2,h:-2}},
  {t:"Look after your people",fx:{men:10,p:-6}},
  {t:"Volunteer for boat service",fx:{d:6,h:-4},active:true},
- {t:"Write home",fx:{h:11,d:-1,i:-2}},
+ {t:"Write home",fx:{h:11,i:-2}},
  {t:"Cultivate the admiral’s table",fx:{i:7,p:-20}}
 ];
 const part2=()=>S&&S.part===2;
@@ -7029,12 +7029,12 @@ const DUTIES3=[
  {t:"Cruise hard for prizes",fx:{p:1300,d:3,h:-4,men:-4},active:true},
  {t:"Look after your people",fx:{men:10,p:-60}},
  {t:"Perfect the ship",fx:{s:5,n:5,d:2,h:-2,i:-2},ship:{hull:7,smart:6}},
- {t:"Give your time to home",fx:{h:12,d:-2,i:-2}},
+ {t:"Give your time to home",fx:{h:12,i:-2}},
  {t:"Cultivate the Admiralty",fx:{i:7,p:-80}}
 ];
 // from the other side of the world one can only write
 {const d=DUTIES3[4],t=d.t;Object.defineProperty(d,"t",{get:()=>S&&S.part===3&&!atHome()?"Write long letters home":t});
- const fx=d.fx;Object.defineProperty(d,"fx",{get:()=>S&&S.part===3&&!atHome()?{h:7,d:-1}:fx})}
+ const fx=d.fx;Object.defineProperty(d,"fx",{get:()=>S&&S.part===3&&!atHome()?{h:7}:fx})}
 const part3=()=>S&&S.part===3;
 const yr=()=>Math.floor(S.q/4);
 const RANKS=["Commander","Post-captain","Post-captain","Rear-Admiral"];
@@ -9195,7 +9195,7 @@ const FLAGDUTY=[
  {t:"Send your frigates cruising for prizes",fx:{p:1200,d:2,h:-3,men:-3}},
  {t:"Dine your captains in turn",fx:{men:8,c:3,p:-60}},
  {t:"Study the dispatches and the war",fx:{g:6,i:2,h:-2}},
- {t:"Give your time to home",fx:{h:12,d:-2,i:-2}},
+ {t:"Give your time to home",fx:{h:12,i:-2}},
  {t:"Write to the Admiralty and to your friends",fx:{i:8,g:2,p:-80}}
 ];
 {const orig=DUTIES3.map(d=>({t:Object.getOwnPropertyDescriptor(d,"t"),fx:Object.getOwnPropertyDescriptor(d,"fx"),ship:d.ship,active:d.active}));
