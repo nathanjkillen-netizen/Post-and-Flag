@@ -924,7 +924,18 @@ const ACT17=[
     O("Say nothing, and ask Captain Fortescue to write once more",{i:8},"Fortescue writes. The answer, when it comes, is brief and very polite."),
     O("Go on keeping the watch, and wait",{c:6,s:3},"It is the sort of thing the service is built to teach, and you find you are learning it.")]}
 ];
-const actingTurns=t=>t.map((x,i)=>x.scenes.some(s=>s.h==="Twenty"||s.h==="The night before")?Object.assign({},x,{scenes:x.scenes.map(s=>s.h==="Twenty"?ACT17[0]:s.h==="The night before"?ACT17[1]:s)}):x);
+// an acting lieutenant has passed his board: the scenes of preparing for it are replaced
+const ACTX={
+ "Certificates":{h:"The wardroom",b:["You dine in the wardroom now, where the talk is of promotion, prize money and other men's wives. Nobody asks whether you have done your sums.","The first lieutenant leaves you the deck for the middle watch, and does not say what he will expect of you."],
+  o:[O("Keep it by the book, and have the book by heart",{c:5,s:3},"He reads the log in the morning and returns it without a word, which in the wardroom is applause."),
+     O("Ask the other lieutenants what is not in the book",{m:5,r:3},"There is a good deal. Most of it is about the captain's temper."),
+     O("Study the last lieutenant's watch bills and mend what you can",{n:6,c:3},"He was a careful man. You learn what careful men leave out.")],art:"cabin",map:"portsmouth"},
+ "The winter before":{h:"A winter as acting lieutenant",b:["The winter is cold and the ship is short of hands. You have your orders in your pocket and the duties of a rank that has not yet been confirmed.","Your mother writes that she has told the whole of Alverstoke, and the vicar has been to call."],
+  o:[O("Do the work of the rank, and say nothing of it",{c:6,r:3},"By the spring they have forgotten that you are acting. It is the best thing that can be said."),
+     O("Help the new midshipmen over the stiles you remember",{m:6,h:3},"You are remembered by them for a long time, which is not what the service intends."),
+     O("Write to Captain Fortescue about the confirmation",{i:5,r:-1},"He answers that the Admiralty is not to be hurried, in four pages.")],art:"cabin",map:"portsmouth"}
+};
+const actingTurns=t=>t.map((x,i)=>x.scenes.some(s=>s.h==="Twenty"||s.h==="The night before"||ACTX[s.h])?Object.assign({},x,{scenes:x.scenes.map(s=>s.h==="Twenty"?ACT17[0]:s.h==="The night before"?ACT17[1]:ACTX[s.h]||s)}):x);
 const turns=()=>{if(part3())return turns3();const t=withReact(planned(part2()?2:1));return(!part2()&&S&&S.acting&&!S.done)?actingTurns(t):t};
 const seasons=()=>part3()?seasons3():part2()?SEASONS2:SEASONS;
 const worth=()=>S.d+S.i/2+S.r/4;
