@@ -3533,7 +3533,7 @@ function grantHonour(k,title){
  S.honourQ=S.q;S.honourBig=S.bigDeed||0;
  if(k==="knight")S.bath=yr()<1815?"KB":"KCB";
  else if(k==="bart"){S.honour=Math.max(1,S.honour||0);S.bart=true}
- else{S.honour={baron:2,visc:3,earl:4}[k];S.peerAt=S.deeds;S.peerFlag=fdCount();if(title)S.title=title}
+ else{S.honour={baron:2,visc:3,earl:4}[k];if(S.flags.mp_w||S.flags.mp_g||S.flags.mp_verr){S.flags.was_mp=S.flags.mp_w?"w":S.flags.mp_g?"g":"v";S.flags.mp_w=S.flags.mp_g=S.flags.mp_verr=false}S.peerAt=S.deeds;S.peerFlag=fdCount();if(title)S.title=title}
 }
 const GRADE={knight:"the Order of the Bath",bart:"a baronetcy",baron:"a barony",visc:"a viscounty",earl:"an earldom"};
 function rawHonour(){
@@ -6233,7 +6233,7 @@ function nextCreed(){
 function creedLines(){
  const f={e:"On Sundays you read the lesson, and people who served with you come some distance to hear it.",c:"You have your own pew, and sleep in it only during the second lesson.",s:"The rector calls on alternate Mondays to argue with you, and stays to dinner."}[faith()];
  const s={g:"At elections you are still trotted out on the platform, on the Tory side, in your uniform.",w:"The reformers of the county drink your health, and can remember when it was not safe to."}[mySide()];
- const mp=S.flags.mp_w?"You sat for a northern borough on your own money, and spoke for seamen oftener than the House cared for.":S.flags.mp_g?"You sat for a safe borough and voted as you were asked, which you remember less clearly than the ships.":"";
+ const mp=(S.flags.mp_w||S.flags.was_mp==="w")?"You sat for a northern borough on your own money, and spoke for seamen oftener than the House cared for.":(S.flags.mp_g||S.flags.was_mp==="g")?"You sat for a safe borough and voted as you were asked, which you remember less clearly than the ships.":"";
  return [f,s,mp].filter(Boolean);
 }
 
