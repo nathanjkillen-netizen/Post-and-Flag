@@ -4921,9 +4921,10 @@ FV("line3","Into the line",["A frigate captain goes where he pleases. A captain 
 FV("flag2","A blue flag at the mizzen",[S=>"They have been going down the list above you for years, by death and gout. This morning there is nobody above you who is not already an admiral.","You are Rear-Admiral of the Blue."],[
  O("Hoist it yourself",{c:4,d:5,men:6},"You take the halliards out of the yeoman’s hands, and he lets you."),
  O("Go home and tell them first",{h:14},"You say it in the hall without taking your hat off.")],{art:"quarterdeck"});
-FV("flag3","The First Lord sends for you",["He is younger than you, which is new. He has a paper with your name on it and a question: do you wish to be an admiral who is employed, or one who is merely promoted?"],[
- O("“Employed, my lord.”",{d:8,i:4,h:-4},"Rear-Admiral of the Blue, with a command to follow."),
- O("“I should like a month to consider.”",{h:12,i:-3},"He gives you the month, and the flag. Nobody has ever asked him for a month before.")],{art:"admiralty"});
+FV("flag3","The First Lord sends for you",["He is younger than you, which is new. He has a paper with your name on it, and says at once that the flag is yours, whatever you answer. What he has not settled is what goes with it. There is a squadron wanted on a distant station, where the service is hard and the credit great, and there is a seat at the Admiralty board room and a house in the Channel ports, with a good deal of dinner."],[
+ O("“Give me the distant squadron, my lord.”",{d:8,i:4,h:-4},"Rear-Admiral of the Blue, with the orders to follow. He writes it down, and says that there are not many who ask for it."),
+ O("“Let me serve where I can be near my own people.”",{h:12,i:2,d:-2},"Rear-Admiral of the Blue, and the Channel. It is a perfectly proper answer, and he does not look at you as he writes it."),
+ O("“I should like a month to consider.”",{h:6,i:-3},"He gives you the month, and the flag. Nobody has ever asked him for a month before.")],{art:"admiralty"});
 FV("vice2","The fore topmast head",["A promotion of flag officers, to mark the King’s birthday. Your flag moves forward a mast and you are a Vice-Admiral."],[
  O("Ask for one more command",{c:4,d:6,h:-4},"There is one. There is always one."),
  O("Take it as a rest earned",{h:12},"You are put on committees about timber, and are rude to a minister, and are asked back.")],{art:"admiralty"});
@@ -9464,11 +9465,54 @@ function rollOpp2(plan){
  plan[S.turn]=keep.slice(0,1).concat([k]);S.seen[k]=1;save();
 }
 // part 3: asked for in chooseScene0 ahead of the ordinary draw
+// ---- more occasions for distinction at sea, for a captain who is looked on as likely ----
+o3("convoy",[0,1,2],.0,"The convoy and the squadron",
+ ["You have forty merchantmen in two columns and three French frigates coming down on them from windward, in no great hurry. The commodore of the convoy has already made the signal to disperse, in a hand that shakes."],
+ [G("Stand across their course and give the convoy the night",K("c",.55,[{d:10,r:7,men:7},"You are hammered for an hour and a half, and are still afloat at dusk. At dawn there are thirty-nine ships on the horizon and no French."],[{d:1,men:-8,s:-2,r:-2},"You are driven off with your fore topmast gone. Eleven of the convoy are taken, and the underwriters write to you in a tone of remarkable restraint."]),{deed:[1,0],need:{c:65}}),
+  O("Let them scatter, and take the stragglers under your wing",{n:3,c:2,i:1},"You bring in twenty-six of them, and are told it was well done by people who counted the other fourteen."),
+  O("Signal for help, and keep with the commodore",{i:-1,r:-3},"The squadron arrives the next day, and takes a frigate.")]);
+o3("cutting",[0,1],.0,"A convoy under the guns",
+ ["A dozen coasters lie under the guns of a battery in an unlit bay, waiting for a fair wind. Your boats can be in by moonset. Your first lieutenant has a plan, and has been rehearsing it, silently, with the cutlasses."],
+ [G("Take the boats in, and burn what you cannot bring out",K("s",.55,[{d:9,r:5,men:6,p:1400},"They come out in the dawn with nine of them in tow and the rest alight, and the battery is still firing at the moon."],[{d:1,men:-9,r:-2,s:-1},"A sentry is awake. You lose a boat’s crew and your first lieutenant, and bring out two coasters nobody wanted."]),{deed:[1,0],need:{s:65}}),
+  O("Stand off, and send a boat to look first",{n:2,c:2},"The boat finds that the battery has twice the guns you were told. You are thanked, and go on cruising."),
+  O("Leave it for the squadron",{i:-1,r:-3},"The squadron has other plans, and the coasters sail on the next fair wind.")]);
+o3("wreck",[0,1,2],.0,"A wreck on the Manacles",
+ ["An Indiaman has gone ashore at night under the cliffs in a rising gale. In the morning you can see two hundred people on the poop and a surf that no boat has yet crossed. The local people say it cannot be done, in the manner of those who have never been asked."],
+ [G("Take the cutter through the surf yourself",K("s",.5,[{d:8,r:9,men:9,h:2},"Four trips, with half your boat’s crew in the water at the end of it. Two hundred and eleven are brought off, and the owners send a service of plate."],[{d:1,r:3,men:-7,s:-2},"The cutter broaches on the second trip, and is lost with four men. You bring off forty by a line from the cliff, and will not be told that it was well done."]),{deed:[1,0],need:{s:65}}),
+  O("Rig a line from the cliff, and wait for the tide",{n:3,c:2,r:2},"It takes the whole of a day. You bring off a hundred and thirty, and lose seventy of the rest."),
+  O("Send to the magistrate for help, and anchor to leeward",{r:-3,i:-1},"The help is the gentry on the cliff, with glasses.")]);
+o3("despatch",[0,1],.0,"The packet that is being chased",
+ ["A packet with the whole of a fleet’s despatches is running for the Channel with a French privateer hard on her stern and a day’s sail behind you. Your master says that if you cut the corner by the Casquets at night you will be between them at daylight, and that he will not guarantee the rocks."],
+ [G("Cut the corner by the Casquets",K("n",.55,[{d:9,r:5,men:5,i:3},"Daylight shows you between the two, and the privateer’s captain has the grace to look astonished. The despatches reach London at nine in the evening."],[{d:1,men:-6,s:-3,r:-2},"You find the rocks, or they find you. The packet gets in a day late, and you spend a fortnight in a cove with the carpenter."]),{deed:[1,0],need:{n:65}}),
+  O("Follow the packet, and fire when you are in range",{c:2,n:2},"The privateer sheers off at the first shot. It is a sensible, unglorious conclusion."),
+  O("Signal the packet to alter, and trust her master",{i:-1,r:-2},"She gets in in her own time, which is not quite soon enough.")]);
+o3("corsairs",[0,1,2],.0,"Corsairs in the Straits",
+ ["Three xebecs have taken a British merchantman off Cape Spartel and are standing across to Tetuan with her. The wind is light and your ship is the only one within thirty miles. The merchantman’s crew are in irons on deck, and visible."],
+ [G("Run in among them with your sweeps out",K("c",.55,[{d:9,r:7,men:6,p:900},"You are alongside the first before they know it. Two xebecs strike, the third runs for the beach, and the merchantman’s master weeps on your hand."],[{d:1,men:-7,s:-2,r:-2},"They are better with their sweeps than you are. The merchantman is in Tetuan by evening, and no one will tell you where the crew have gone."]),{deed:[1,0],need:{c:65}}),
+  O("Follow them to Tetuan, and send in a flag of truce",{i:2,n:1},"The British consul gets most of them back, after a week, and a bill."),
+  O("Make a report to the admiral at Gibraltar",{i:-1,r:-3},"The admiral thanks you, and does nothing, in the usual way.")]);
+o3("river",[0,1],.0,"A privateer up a river",
+ ["A privateer that has taken sixty of our ships lies up a Breton river, behind a bar, with her yards on deck. A fisherman will pilot your boats for forty guineas, which he says is the price of his cousin’s life."],
+ [G("Go up with the boats on the night flood",K("c",.5,[{d:10,r:6,men:6,p:1800},"You are on board before the watch on deck has found its pistol. She comes out on the morning tide, her own colours under yours."],[{d:1,men:-9,s:-1,r:-1},"The pilot has sold you, or been sold. The boats are met by musketry at the first bend, and come out with half their people."]),{deed:[1,0],need:{c:65}}),
+  O("Blockade the bar, and wait for her to try it",{n:2,c:2,i:1},"She never tries. In eleven months she has not put out, which is a kind of victory, and unrecorded."),
+  O("Report her, and ask for a force",{i:-1,r:-2},"A force is asked for. The privateer sails the week before it arrives.")]);
+o3("seventyfour",[1,2],.0,"A dismasted seventy-four",
+ ["In the middle of a gale a seventy-four of your own squadron has lost her foremast and her main topmast, and is driving down on a lee shore with her people at the pumps. The signal for assistance is at her mizzen, and every ship but yours has borne up."],
+ [G("Wear round, and take her in tow in the gale",K("s",.5,[{d:10,r:9,men:7,i:4},"It takes six hours and a hawser the thickness of a man’s thigh. At dawn the pair of you are clear of the point, and the admiral’s signal is longer than any he has made."],[{d:1,r:3,men:-7,s:-3},"The hawser parts at the second attempt, and takes two men with it. She goes ashore, and you stand by her till the last of her people are off."]),{deed:[1,0],need:{s:70}}),
+  O("Stand by her, and send your boats when the sea moderates",{c:2,r:3},"She is lost, with a third of her people, and you take off the rest."),
+  O("Keep your offing, and make the signal for the admiral",{r:-5,i:-3},"She is lost. The court will say there was nothing to be done, and the wardroom will not say anything at all.")]);
+o3("armament",[1,2],.0,"The ship in the dockyard fire",
+ ["There is a fire in the rigging loft at the dockyard, and the wind is carrying it to the powder hoys and a seventy-four on the slip. The port admiral is in London. The dockyard officers are looking at one another. You are the senior officer afloat, and have been, for eleven minutes."],
+ [G("Take every boat and every man, and blow up the loft",K("c",.55,[{d:9,r:8,men:5,i:5},"The loft goes up, and the fire with it. The seventy-four lives, and the port admiral, returning, is of the opinion that it was all most irregular."],[{d:1,r:2,men:-5,i:-2},"You bring the hoys out, but the slip is lost, and a good part of the town with it. There is an inquiry, and you are thanked for the hoys."]),{deed:[1,0],need:{c:65}}),
+  O("Get the hoys out and wet the slip",{c:3,n:1,r:2},"The slip is saved, but the loft is not. It is, the master shipwright says, a fair division."),
+  O("Send to the commissioner for orders",{i:-1,r:-4},"The commissioner is at dinner. The loft goes without orders.")]);
+wneed("s","o3_convoy o3_cutting o3_wreck o3_despatch o3_corsairs o3_river o3_seventyfour");
+
 function oppScene3(){
  if(!part3()||S.retired||S.rank>2||onHalfPay()||(typeof broad==="function"&&broad()))return null;
- const done=Object.keys(S.seen||{}).filter(k=>/^o3_/.test(k)).length,cap=S.rank===0?4:S.rank===1?5:3;
- if(done>=cap||S.q-(S.oppQ||0)<3)return null;
- if(Math.random()>=.015+.32*edge3())return null;
+ const done=Object.keys(S.seen||{}).filter(k=>/^o3_/.test(k)).length,cap=S.rank===0?5:S.rank===1?8:5;
+ if(done>=cap||S.q-(S.oppQ||0)<2)return null;
+ if(Math.random()>=.07+.4*edge3())return null;
  const k=oppPick(OPP3,o=>o.ranks.includes(S.rank)&&can(o.k));
  if(k)S.oppQ=S.q;return k;
 }
