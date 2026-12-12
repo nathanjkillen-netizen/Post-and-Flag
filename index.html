@@ -7719,11 +7719,14 @@ function perilView(){
  const dead=S.peril==="dead",ill=S.perilWhy==="ill";
  render(`${pic(ill?(dead?"The lamp is turned down":"The fever"):"The surgeon’s knife")}<p class="kicker">${ill?"The sick-berth":"The cockpit"}</p><h2>${dead?(ill?"The lamp is turned down":"The lantern swings"):"The surgeon shakes his head"}</h2><p>${dead?(ill?"The fever does not break. The surgeon has stopped saying that it will. Somebody has opened the stern window, and the sound of the water is very clear.":"It is very quiet, and a long way off somebody is calling your name with great irritation."):"He says that he has seen men come back from it, and does not say how many."}</p>
  <p>${dead&&lv().hard?"There is nobody who can answer for this.":favours()&&!S.saved?"Someone you once obliged has not forgotten it. "+favDots(favours()):S.saved?"No favour will answer a second time.":"There is nobody left to call upon."}</p>
- <div class="choices">${favours()&&!S.saved&&!(dead&&lv().hard)?`<button class="choice" data-act="peril" data-k="fav"><span>Call in a favour</span><small>You are nursed through it</small></button>`:""}<button class="choice" data-act="peril" data-k="no"><span>${dead?"Let go":"Take your discharge"}</span><small>Your career ends here</small></button></div>`);
+ <div class="choices">${favours()&&!S.saved&&!(dead&&lv().hard)?`<button class="choice" data-act="peril" data-k="fav"><span>Call in a favour</span><small>You are nursed through it</small></button>`:""}<button class="choice" data-act="peril" data-k="risk"><span>Trust to your constitution</span><small>${perilWord()}; if it fails, your career ends here</small></button><button class="choice" data-act="peril" data-k="no"><span>${dead?"Let go":"Take your discharge"}</span><small>Your career ends here</small></button></div>`);
 }
+const perilOdds=()=>Math.min(.8,(S.peril==="dead"?(lv().hard?.3:.35):(lv().hard?.45:.55))+(has("iron")?.1:0));
+const perilWord=()=>{const p=perilOdds();return p>=.6?"Better than even":p>=.5?"About an even chance":p>=.4?"Less than even":"Perhaps one chance in three"};
 function perilAct(k){
  if(!S.peril)return turnView();
  if(k==="fav"&&favours()&&!S.saved&&!(S.peril==="dead"&&lv().hard)){S.favours--;S.saved=1;S.note="You are nursed through it by someone who owed you better than death. It is a long business.";S.cond.hurt=Math.max(S.cond.hurt||0,5)}
+ else if(k==="risk"&&Math.random()<perilOdds()){S.note=S.peril==="dead"?"You do not die, which surprises the surgeon more than it surprises you. It is a long business.":"The surgeon was wrong, or you were stubborn, or both. It is a long business.";S.cond.hurt=Math.max(S.cond.hurt||0,5)}
  else S.over=S.peril;
  delete S.peril;delete S.perilWhy;save();turnView();
 }
