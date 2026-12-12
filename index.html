@@ -3774,7 +3774,8 @@ function armsAct(v){
 // People who remember, and the scenes they walk into.
 const CAST={
  wife:{n:()=>wifeStyle(),d:"Your wife. Reads your letters twice, the second time for what is not in them.",if:()=>S.flags.married},
- harriet:{n:()=>"Harriet",d:"Your sister. Has the news of Alverstoke before it happens."},
+ mother:{n:()=>has("courtesy")?"Her Grace, your mother":"Your mother",d:"Her letters come by every packet, and are read before the packet is in.",if:()=>true},
+ harriet:{n:()=>has("courtesy")?"Lady Harriet":"Harriet",d:"Your sister. Has the news of Alverstoke before it happens."},
  haines:{n:()=>"Haines",d:"Taught you to splice. Considers the lesson still in progress."},
  orde:{n:()=>"Mr Orde",d:"Master’s mate, then whatever fortune and you made of him."},
  fanshawe:{n:()=>"Mr Fanshawe",d:"An admiral’s nephew, with a flute."},
@@ -5788,7 +5789,7 @@ Object.assign(CAST,{
  verrall:{n:()=>"Verrall",d:"Shared your berth. Has an uncle."}
 });
 CAST.harriet.n=()=>S.flags.har_wed_ned?"Mrs Lisle (Harriet)":S.flags.har_tuff?"Mrs Tuffnell (Harriet)":"Harriet";
-const KIN={wife:"Family",son:"Family",dau:"Family",harriet:"Family",friend:"Your friend",fortescue:"Patrons",bellamy:"Patrons",roland:"Patrons",gent:"Patrons",fanshawe:"Patrons",haines:"Shipmates and others",orde:"Shipmates and others",crouch:"Shipmates and others",tolley:"Shipmates and others",quill:"Shipmates and others",verrall:"Rivals",sleath:"Rivals"};
+const KIN={mother:"Family",wife:"Family",son:"Family",dau:"Family",harriet:"Family",friend:"Your friend",fortescue:"Patrons",bellamy:"Patrons",roland:"Patrons",gent:"Patrons",fanshawe:"Patrons",haines:"Shipmates and others",orde:"Shipmates and others",crouch:"Shipmates and others",tolley:"Shipmates and others",quill:"Shipmates and others",verrall:"Rivals",sleath:"Rivals"};
 const GROUPS=["Family","Your friend","Patrons","Shipmates and others","Rivals"];
 const WORDS={
  Family:["is very close to you","is fond of you","is at ease with you","is somewhat distant","has stopped expecting much of you"],
@@ -5816,13 +5817,13 @@ const relScore=id=>{
  if(id==="friend")return S.flags.fr_lost?-8:S.flags.fr_out?-4:Math.max(-10,Math.min(10,S.flags.fr_warm||0));
  return S.reg&&S.reg[id]?S.reg[id].v:0;
 };
-const known=id=>id==="friend"?!!S.flags.fr_met:id==="wife"?!!S.flags.married:id==="son"?S.part===3&&!!sonBorn():id==="dau"?S.part===3&&!!dauBorn():!!(S.reg&&S.reg[id]);
+const known=id=>id==="mother"||id==="harriet"?true:id==="friend"?!!S.flags.fr_met:id==="wife"?!!S.flags.married:id==="son"?S.part===3&&!!sonBorn():id==="dau"?S.part===3&&!!dauBorn():!!(S.reg&&S.reg[id]);
 // a child is shown with the age they have now
 const kidAge=id=>{const b=id==="son"?sonBorn():id==="dau"?dauBorn():0;if(!b)return "";const a=Math.max(0,yr()-b);return ` <small class="age">${a<1?"an infant":"aged "+a}</small>`};
 peopleView=function(){
  const ids=Object.keys(CAST).filter(known),when=S.part===3?QN[S.q%4]+" "+yr():seasons()[Math.min(S.turn,seasons().length-1)];
  const one=id=>{const g=KIN[id],w=(WORDS[g]||WORDS.other)[band(relScore(id))],why=(S.reg&&S.reg[id]&&S.reg[id].why)||[];
-   return `<div class="holding"><h4>${esc(CAST[id].n())}${kidAge(id)}</h4><p>${esc(CAST[id].d)} <em>${w[0].toUpperCase()+w.slice(1)}.</em></p>${why.length?`<p class="why">${why.map(esc).join("<br>")}</p>`:""}</div>`};
+   return `<div class="holding"><h4>${esc(id==="mother"&&S.seen&&S.seen.f_mother?CAST[id].n().replace("Her Grace, your mother","Her Grace, your late mother").replace("Your mother","Your late mother"):CAST[id].n())}${kidAge(id)}</h4><p>${esc(id==="mother"&&S.seen&&S.seen.f_mother?"She died at Alverstoke. Harriet kept her letters.":CAST[id].d)} <em>${w[0].toUpperCase()+w.slice(1)}.</em></p>${why.length?`<p class="why">${why.map(esc).join("<br>")}</p>`:""}</div>`};
  render(`<!--doc:letters--><p class="kicker">${when}</p><h2>Your people</h2>${typeof creedView==="function"?creedView():""}${ids.length?GROUPS.map(g=>{const l=ids.filter(id=>KIN[id]===g);return l.length?`<h3>${g}</h3>`+l.map(one).join(""):""}).join(""):"<p>Nobody as yet has cause to think much about you.</p>"}
  <div class="row"><button data-act="acc" data-k="closebook">Back to your duty</button></div>`);
 };
@@ -7151,7 +7152,8 @@ function chooseScene0(){
  const child=()=>Object.keys(KIDS).find(k=>!done(k)&&KIDS[k]()&&can(k));
  // what you did earlier comes back first
  const owed=()=>{const d=(S.due||[]).find(x=>x[1]<=q&&!done(x[0])&&EVENT[x[0]]&&can(x[0]));return d&&d[0]};
- const story=()=>{const l=Object.keys(STARTERS).filter(k=>!done(k)&&opted(k,.65)&&STARTERS[k]()&&can(k));return l.length&&Math.random()<.75?l[Math.floor(Math.random()*l.length)]:null};
+ const rival=()=>["sleath1"].find(k=>yr()>=1797&&!done(k)&&STARTERS[k]()&&can(k))&&Math.random()<.4?"sleath1":null;
+ const story=()=>{const rv=rival();if(rv)return rv;const l=Object.keys(STARTERS).filter(k=>!done(k)&&opted(k,.65)&&STARTERS[k]()&&can(k));return l.length&&Math.random()<.75?l[Math.floor(Math.random()*l.length)]:null};
  const match=seekScene();if(match&&S.rank===3)return match;
  if(S.rank===3)return flagScene();
  const d=dated(q);if(d)return d;
