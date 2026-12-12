@@ -5062,7 +5062,7 @@ FV("ret4","Hauling down",["Your health is no longer a thing you can order about.
  O("Go where you can see topsails",{h:12,m:6},"A bow window at Alverstoke, and a very good glass.")],{retire:true,art:"garden"});
 EVENT.a7.retire=true;
 // nobody is made to strike his flag: he may stay on the active list, and be employed or wait
-for(const k of ["a7","ret2","ret3","ret4"])EVENT[k].o.push(O("Stay on the active list, and say that you are not done",{h:-2,r:3,i:2},"Their Lordships are relieved, and a little surprised, and say so in a letter that takes eleven lines to say it. Your flag stays where it is, and so do you.",{do:()=>{S.stay=1}}));
+for(const k of ["a7","ret2","ret3","ret4"])EVENT[k].o.push(O("Stay on the active list, and say that you are not done",{h:-2,r:3,i:2},"Their Lordships are relieved, and a little surprised, and say so in a letter that takes eleven lines to say it. Your flag stays where it is, and so do you.",{do:()=>{S.stay=1;S.askRetire=0;S.restayQ=S.q+16}}));
 // openings to a flag
 FV("op_secretary","A secretary",["An admiral lives or dies by his secretary. One candidate writes beautifully. The other can be trusted with what he has written."],[
  O("The beautiful hand",{i:8,d:3},"Your letters are admired. Some are admired by persons who ought not to have seen them."),
@@ -5221,7 +5221,10 @@ function flagScene(){
  const owed=(S.due||[]).find(x=>x[1]<=S.q&&!S.seen[x[0]]&&EVENT[x[0]]&&can(x[0]));if(owed)return owed[0];
  const k=Object.keys(KIDS).find(k=>!S.seen[k]&&KIDS[k]()&&can(k));if(k)return k;
  if(!S.fp)buildFlag();
- let next=S.fp.find(k=>!S.seen[k]);
+ if(S.restayQ&&S.q>=S.restayQ){S.restayQ=0;for(const k of TELL.ret)delete S.seen[k]}
+ // an officer is not made to strike his flag: he asks, or he is old
+ const wishes=()=>!!S.askRetire||(ageNow()>=72&&Math.random()<.1);
+ let next=S.fp.find(k=>!S.seen[k]&&(!TELL.ret.includes(k)||wishes()));
  if(!S.fcap&&S.fp.some(k=>/^fs_[a-z]+0$/.test(k)&&S.seen[k]))return "flag_captain";
  // the command at a last great affair goes to an officer who stands very high
  if(next&&TELL.great.includes(next)&&S.seed&&!sought("great")){S.seen[next]=1;if(next==="nav")S.news=NEWS.nav;next=S.fp.find(k=>!S.seen[k])}
@@ -7217,7 +7220,8 @@ function advance3(){
  S.note="";if(S.shipMsg){S.note=S.shipMsg;S.shipMsg=""}if(S.homeMsg){S.note=(S.note?S.note+" ":"")+S.homeMsg;S.homeMsg=""}{const dt=debtTick();if(dt)S.note=(S.note?S.note+" ":"")+dt}
  S.step=0;S.since++;S.turn++;S.q++;
  // the admiral's term ends when his story is told
- if(S.rank===3&&((S.cur&&EVENT[S.cur]&&EVENT[S.cur].retire&&!S.stay)||S.q>1840*4)){if(retireYears())return;S.done3={q:S.q};S.cur=null;return}
+ const retScene=!!(S.cur&&EVENT[S.cur]&&EVENT[S.cur].retire),stayed=retScene&&!!S.stay;if(retScene)S.stay=0;
+ if(S.rank===3&&((retScene&&!stayed)||S.q>1845*4)){if(retireYears())return;S.done3={q:S.q};S.cur=null;return}
  // after the wars the quiet years pass quickly
  if(S.rank<3&&S.q>1816*4+2&&S.q<S.flagQ){
    if(S.rank===0){S.rank=1;S.letter={k:"post",ship:SHIPS[1],date:String(yr())};S.postQ=S.q;S.postDeeds=S.deeds||0;S.lateY=lv().peril?1:0;S.flagQ=1821*4+2}
@@ -7266,7 +7270,7 @@ function ending3(){
  // flag officers rise by seniority for as long as they live
  const rich=Math.floor(netWorth()/20),h=S.honour||0,kid=[];
  const title=styled();
- const later=Math.max(1841,Math.floor((S.flagQ||S.q)/4)+23);
+ const later=Math.max(1846,Math.floor((S.flagQ||S.q)/4)+23);
  const house=S.flags.estate?"The house near Titchfield has your portrait on the stairs, which you think flattering and your family does not.":rich>=500?"You take a good house at Alverstoke, within sight of the Spithead you first saw at twelve.":"You live modestly at Alverstoke on your half pay, within sight of Spithead.";
  const family=S.flags.married?(S.h>=60?"Your wife says that after all these years she is still not used to having you at breakfast, and hopes she never will be.":"Your wife and you are learning one another again, which takes patience on both sides."):"Harriet’s grandchildren come to be told about pirates.";
  if(sonBorn())kid.push(sonFate());
@@ -11224,11 +11228,13 @@ function ending(){
 }
 function menu(){
  render(`<!--doc:record--><h2>Menu</h2><div class="row"><button data-act="resume">Back to the game</button>${mayShow()?`<button class="plain" data-act="show">${SHOW?"Hide":"Show"} likely effects</button>`:""}${typeof SOUND_READY!=="undefined"&&SOUND_READY?`<button class="plain" data-act="sound" aria-pressed="${SND.on?"true":"false"}">Sound: ${SND.on?"on":"off"}</button>`:""}<button class="plain" data-act="guide">A short guide</button><button class="plain" data-act="title">Return to the start</button></div>
+ ${part3()&&S.rank===3&&!S.done3&&!S.retired?`<h3>Your flag</h3><p>${S.askRetire?"You have let it be known that you mean to strike your flag. The Admiralty will see to it before long.":"You may stay on the active list as long as you wish. If you are ready to go, you may ask to strike your flag."}</p>${S.askRetire?"":`<div class="row"><button class="plain" data-act="strike">Ask to strike your flag</button></div>`}`:""}
  <h3>Your save</h3><p>The game saves itself in this browser. A code lets you move it elsewhere.</p><textarea id="codeout" rows="4" readonly aria-label="Save code">${code()}</textarea>
  <div><button class="plain" data-act="copy">Copy code</button></div><p id="msg" role="status"></p>${about()}`);
 }
 document.addEventListener("click",e=>{
  const b=e.target.closest("button[data-act]");if(!b)return;const a=b.dataset.act,k=+b.dataset.k;
+ if(a==="strike"){if(part3()&&S.rank===3&&!S.done3){S.askRetire=1;S.stay=0;save()}return menu()}
  if(a==="home"){if(!(part2()||part3())||S.done3)return turnView();return homeAct(b.dataset.k)}
  if(a==="acc"){if(!part3()||S.done3)return turnView();return accAct(b.dataset.k)}
  if(a==="pacc"){if(!part3()||S.done3)return turnView();PLATE=b.dataset.k.split(":")[1];return accAct(b.dataset.k)}
