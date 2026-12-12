@@ -7864,8 +7864,12 @@ function repute(){const x=worth()/(expected(yr())*(S.diff==="easy"?1.2:1));retur
 function chosenFor(k){
  const size=ACTIONS[k]||2,easy=S.diff==="easy",r=repute();
  if(size===2&&(S.great||0)>=(easy?4:3))return false;
- const odds=size===2?(easy?[.1,.35,.75]:[0,.1,.6]):(easy?[.15,.35,.6]:[.07,.18,.4]);
- return Math.random()<odds[r];
+ const odds=size===2?(easy?[.25,.5,.8]:[.12,.3,.65]):(easy?[.3,.5,.7]:[.2,.3,.45]);
+ // a career that has been passed over is not passed over for ever: each action missed in a row improves the next chance
+ const catchUp=Math.min(.36,.12*(S.missedAct||0));
+ const yes=Math.random()<Math.min(.95,odds[r]+catchUp);
+ S.missedAct=yes?0:(S.missedAct||0)+1;
+ return yes;
 }
 // true if you are there; otherwise the news reaches you
 function present(k){
