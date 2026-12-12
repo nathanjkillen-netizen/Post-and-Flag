@@ -927,7 +927,7 @@ function startPart2(){
  delete S.flags.dr;
  const late=S.done&&S.attempts>2;
  Object.assign(S,{part:2,turn:late?2:0,step:0,men:48+Math.round(S.m/4)+Math.min(2,S.flags.lowerdeck||0)*5,d:Math.round(S.r/4),cond:{},pending:null,note:"",done2:null,flags2:true});
-{const f=.22*(typeof sev==="function"?sev():.7);S.s=Math.max(0,Math.round(S.s*(1-f)));S.n=Math.max(0,Math.round(S.n*(1-f)))}
+{const f=.22*(typeof sev==="function"?sev():.7);S.s=Math.max(0,Math.round(S.s*(1-f)));S.n=Math.max(0,Math.round(S.n*(1-f)));S.c=Math.max(0,Math.round(S.c*(1-.1*(typeof sev==="function"?sev():.7))))}
  S.p+=60;if(has("jack"))S.men=Math.min(100,S.men+10);save();turnView();
 }
 // thresholds fall as the war goes on; unfinished storylines follow you into command
@@ -9353,7 +9353,7 @@ function statDrift(){
 // each step up is a harder station, and a man distinguished in one rank is only undistinguished in the next
 // a new rank is a new job: seamanship and command are re-based as a share of what you had, navigation stays the same
 // skill once you have a ship of your own, and the ship's company falls by the size of the jump in ship
-const PROMO={0:{d:.85,ps:.22,pn:.22,pc:.15,r:-2,men:-6},1:{d:.85,ps:.15,pc:.15,r:-2,men:-10},2:{d:.88,ps:.15,pc:.15,men:-14},3:{d:.85,pc:.12,r:-3,men:-5}};
+const PROMO={0:{d:.85,ps:.22,pn:.22,pc:.25,r:-2,men:-6},1:{d:.85,ps:.15,pc:.15,r:-2,men:-10},2:{d:.88,ps:.15,pc:.15,men:-14},3:{d:.85,pc:.12,r:-3,men:-5}};
 const CLASSES=["sloop","frigate","ship of the line","flagship"];
 function promoHit(){
  if(S.part!==3||S.retired)return;
