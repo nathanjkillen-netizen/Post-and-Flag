@@ -192,7 +192,7 @@ button.small.on{background:#7e1e18;outline:2px solid var(--ink)}
 .log .judged span,.log .means span:not(.dots){font:12.5px FellSC,serif;color:var(--soft)}
 .log .judged b,.log .means b{font:italic 400 15px/1.25 Fell,serif;white-space:nowrap}
 .log .means .purse b{font:400 19px/1.15 CaslonD,serif}
-.log i{position:absolute;left:0;bottom:-1.5px;height:2px;width:100%}.log em,.ink em{display:block;height:100%;background:var(--ink);transition:width .8s}
+.log i{position:absolute;left:0;bottom:-1.5px;height:2px;width:100%}.log em,.ink em{display:block;height:100%;background:var(--ink);transition:width .8s}.log i:has(>em){background:rgba(110,85,45,.3)}
 .log .acts{display:grid;grid-template-columns:repeat(2,auto);gap:3px;padding-right:0}
 #side .acts button.plain{color:var(--ink);border-color:var(--rule);font-size:13px;padding:2px 9px}#side .acts button.plain:hover{background:rgba(255,250,232,.7)}
 .acts button:last-child:nth-child(odd){grid-column:1/-1}.acts .short{display:none}
@@ -2276,49 +2276,49 @@ const court=id=>({do:()=>{for(const k of WIDS)delete S.flags[k];if(id)S.flags[id
 
 // how each is met
 WOMEN.anne.meet={h:"Gosport assembly",b:["There is a concert at Gosport, with dancing after. You have one coat, and its cuffs stop some way short of your wrists. Miss Anne Collard, whose father is a surgeon at Haslar, has no partner for the second dance and does not seem to mind."],
- a:["Ask her, cuffs and all",{h:6,c:4},"She asks what longitude is, and listens to the answer, which no one has done before."],
- b2:["Buy a coat first, and ask her at the next one",{h:4,r:5,p:-35},"At the next one you are resplendent. She says she preferred the wrists."],walk:"Leave early, and walk to Haslar to see Miss Collard",tea:"Miss Collard says that you have the look of someone who has been losing at something, and gives you tea."};
+ a:["Ask Miss Collard to dance, cuffs and all, and to the next assembly",{h:6,c:4},"She asks what longitude is, and listens to the answer, which no one has done before."],
+ b2:["Buy a coat first, and ask Miss Collard at the next assembly",{h:4,r:5,p:-35},"At the next one you are resplendent. She says she preferred the wrists."],walk:"Leave early, and walk to Haslar to see Miss Collard",tea:"Miss Collard says that you have the look of someone who has been losing at something, and gives you tea."};
 WOMEN.caro.meet={h:"Miss Ashby plays whist",b:["Mr Ashby is a prize agent, which is to say that every officer in Portsmouth owes him money or hopes to. His daughter Caroline makes a fourth at whist, remembers every card, and has a way of looking up from them that has cost the service several quarters’ pay.","“You lead from weakness, Mr {surname},” says she. “It is very brave.”"],
- a:["Call again on Friday, and the Friday after",{i:9,p:-25,h:-4},"Mr Ashby observes you over his spectacles, as he would a claim that might or might not be good."],
- b2:["Ask her to teach you to lead from strength",{h:5,c:4,p:-15},"“First you must have some,” says she, and deals."],walk:"Make your excuses, and call upon Miss Ashby",tea:"Miss Ashby deals you in without asking where you have been."};
+ a:["Call on Miss Ashby again on Friday, and the Friday after",{i:9,p:-25,h:-4},"Mr Ashby observes you over his spectacles, as he would a claim that might or might not be good."],
+ b2:["Ask Miss Ashby to teach you to lead from strength, and to go on teaching you",{h:5,c:4,p:-15},"“First you must have some,” says she, and deals."],walk:"Make your excuses, and call upon Miss Ashby",tea:"Miss Ashby deals you in without asking where you have been."};
 WOMEN.bess.meet={h:"The pilot’s daughter",b:["A Falmouth pilot, laid up at Gosport with a broken leg, has a daughter who goes about with a portfolio. She is drawing the entrance of the harbour from the top of a bathing machine, and asks you, without looking round, to hold the corner of the paper down.","Her soundings are marked in brown ink. Two of them disagree with the Admiralty’s, and she is sure that hers are right."],
- a:["Row her out to try the two soundings",{n:6,h:8},"Hers are right. She does not remark upon it, which is the hardest thing you ever saw anybody not do."],
- b2:["Buy her a stick of good Indian ink",{h:8,p:-12},"She weighs it in her hand, says that it is too much, and does not give it back."],walk:"Walk round by the bathing machines, to Miss Tregear",tea:"Miss Tregear gives you a corner of the paper to hold, as though you had never let go of it."};
+ a:["Row Miss Tregear out to try the two soundings, and offer to row her again",{n:6,h:8},"Hers are right. She does not remark upon it, which is the hardest thing you ever saw anybody not do."],
+ b2:["Buy Miss Tregear a stick of good Indian ink, and call to see it used",{h:8,p:-12},"She weighs it in her hand, says that it is too much, and does not give it back."],walk:"Walk round by the bathing machines, to Miss Tregear",tea:"Miss Tregear gives you a corner of the paper to hold, as though you had never let go of it."};
 WOMEN.louise.meet={h:"The dancing lesson",b:["Madame de Kervella teaches dancing and French over a chandler’s shop. She was something else in Brittany, and does not say what. Her daughter Louise plays the fiddle for the lessons, mends her one pair of gloves between them, and corrects your accent with real distress."],
- a:["Take a course of lessons",{c:6,h:5,p:-30},"By the sixth you can bow, and ask for bread, and have been told that you do both like an Englishman."],
- b2:["Carry their coals up the stair",{h:9,r:2},"Madame thanks you as a duchess would a footman. Mademoiselle thanks you as one person thanks another."],walk:"Go by the chandler’s to improve your French, and to see Mademoiselle de Kervella",tea:"Mademoiselle de Kervella says in French that you have neglected your verbs, and puts down the fiddle."};
+ a:["Take a course of lessons, so as to see Mademoiselle de Kervella every week",{c:6,h:5,p:-30},"By the sixth you can bow, and ask for bread, and have been told that you do both like an Englishman."],
+ b2:["Carry their coals up the stair, and call again",{h:9,r:2},"Madame thanks you as a duchess would a footman. Mademoiselle thanks you as one person thanks another."],walk:"Go by the chandler’s to improve your French, and to see Mademoiselle de Kervella",tea:"Mademoiselle de Kervella says in French that you have neglected your verbs, and puts down the fiddle."};
 WOMEN.susan.meet={h:"At the ropewalk",b:["You are sent to inquire after two hundred fathoms of three-inch that are late. The ropemaker is a Friend, plain in his coat, and the books are in the charge of his daughter Susannah, who informs you that thee will have thy rope on Thursday, and that she does not approve of what it is for."],
- a:["Argue the lawfulness of war until the light goes",{c:4,n:3,h:7},"Neither gives an inch. She asks whether thee will be passing on Saturday."],
- b2:["Ask to see how a cable is laid",{s:7,h:5},"She walks backwards beside the spinners explaining it, and never once looks behind her."],walk:"Find a reason to go by the ropewalk, and Miss Gilbert",tea:"Susannah Gilbert says that thee is not wanting rope, and sets a stool for thee."};
+ a:["Argue the lawfulness of war with Miss Gilbert until the light goes, and ask to go on",{c:4,n:3,h:7},"Neither gives an inch. She asks whether thee will be passing on Saturday."],
+ b2:["Ask Miss Gilbert to show you how a cable is laid",{s:7,h:5},"She walks backwards beside the spinners explaining it, and never once looks behind her."],walk:"Find a reason to go by the ropewalk, and Miss Gilbert",tea:"Susannah Gilbert says that thee is not wanting rope, and sets a stool for thee."};
 
 // the meeting that comes first, as a midshipman of seventeen
 function meetScene(id){const w=WOMEN[id],m=w.meet;return sc(m.h,m.b,[
  O(m.a[0],m.a[1],m.a[2],{flag:id}),O(m.b2[0],m.b2[1],m.b2[2],{flag:id}),
- O("Retire to the card room with Lisle",{m:8,p:8},"You win eight shillings from a purser, which is a victory for the whole service.")])}
+ O("Leave it there, and retire to the card room with Lisle",{m:8,p:8},"You win eight shillings from a purser, which is a victory for the whole service.")])}
 // and the second, which may undo the first
 function forkScene(id,old){const m=WOMEN[id].meet;return sc(m.h,[...m.b,S=>S.flags[old]?"You have not forgotten "+WOMEN[old].miss+". You find that you are counting the days since you saw her.":"You had not thought of such things until this evening."],[
  O(m.a[0],m.a[1],m.a[2],court(id)),
  O(WOMEN[old].meet.walk,{h:9},WOMEN[old].meet.tea,court(old)),
- O("Give your mind to the examination",{n:8,s:4},"You tell yourself that a passed lieutenant may afford a heart. A midshipman has to do with half of one.",court(null))])}
+ O("Let them both go, and give your mind to the examination",{n:8,s:4},"You tell yourself that a passed lieutenant may afford a heart. A midshipman has to do with half of one.",court(null))])}
 
 // a year on, with the first of them
 const AGAIN={
  caro:sc("Mr Ashby’s accounts",["Miss Ashby has been given her father’s books to cast up while he has the gout. She finds that two of his captains are cheating him and that he is cheating six."],[
-  O("Help her add the columns",{h:9,n:4},"She is quicker than you and kind about it.",{flag:"caro"}),
-  O("Sit with the old man",{i:7,h:3},"He tells you, in strict confidence, which admirals are in debt.",{flag:"caro"}),
-  O("Stay aboard with your books",{n:8,s:3},"She sends round the compliments of the house, and a bill for a lost rubber.")]),
+  O("Help Miss Ashby add the columns",{h:9,n:4},"She is quicker than you and kind about it.",{flag:"caro"}),
+  O("Sit with her father, and come again",{i:7,h:3},"He tells you, in strict confidence, which admirals are in debt.",{flag:"caro"}),
+  O("Stay aboard with your books, this once",{n:8,s:3},"She sends round the compliments of the house, and a bill for a lost rubber.")]),
  bess:sc("A survey by moonlight",["Miss Tregear wishes to take a line of soundings off the Spit at low water, which falls at three in the morning. Her father cannot. It does not seem to have occurred to her that a young man might be talked about."],[
-  O("Pull the boat for her",{h:9,n:5},"Forty-two casts of the lead. She writes up each by a shaded lantern, with her tongue between her teeth.",{flag:"bess"}),
-  O("Bring Haines to pull, for propriety’s sake",{h:6,r:5},"Haines is propriety itself, and sings.",{flag:"bess"}),
-  O("Say that you have the watch",{n:6,s:5},"She takes the soundings with a fisherman’s boy, and sends you a fair copy with no message.")]),
+  O("Pull the boat for Miss Tregear",{h:9,n:5},"Forty-two casts of the lead. She writes up each by a shaded lantern, with her tongue between her teeth.",{flag:"bess"}),
+  O("Bring Haines to pull, for propriety’s sake, and go",{h:6,r:5},"Haines is propriety itself, and sings.",{flag:"bess"}),
+  O("Say that you have the watch, this once",{n:6,s:5},"She takes the soundings with a fisherman’s boy, and sends you a fair copy with no message.")]),
  louise:sc("News from Nantes",["A letter has come to Mademoiselle de Kervella by way of Jersey. It is about an uncle. She reads it once, puts on her one pair of gloves and asks whether you would be so good as to walk with her, anywhere, for an hour."],[
-  O("Walk, and say nothing",{h:11},"At the end of the hour she thanks you for the thing which you did not say.",{flag:"louise"}),
-  O("Walk, and tell her about Alverstoke",{h:8,c:3},"The hedgehog, Harriet, your mother’s currant wine. She laughs once, and is angry with herself, and laughs again.",{flag:"louise"}),
-  O("Plead duty",{r:3,s:3},"“Of course,” she says. “One has duties.”")]),
+  O("Walk with her, and say nothing",{h:11},"At the end of the hour she thanks you for the thing which you did not say.",{flag:"louise"}),
+  O("Walk with her, and tell her about Alverstoke",{h:8,c:3},"The hedgehog, Harriet, your mother’s currant wine. She laughs once, and is angry with herself, and laughs again.",{flag:"louise"}),
+  O("Plead duty, this once",{r:3,s:3},"“Of course,” she says. “One has duties.”")]),
  susan:sc("First Day dinner",["You are asked to dine with the Gilberts. There is a long silence before the meat which you take at first to be your own fault, and a longer one after your remark about the glorious action of last April."],[
-  O("Sit out the silence honestly",{h:9,c:5},"Her father says, as you leave, that thee can hold thy peace, which is a thing.",{flag:"susan"}),
-  O("Ask her mother about the price of hemp",{i:4,h:5},"Her mother has the Baltic prices by heart for twenty years.",{flag:"susan"}),
-  O("Make your excuses and go aboard",{s:4,m:4},"Susannah sees thee to the door without a word of reproach. That is the reproach.")])};
+  O("Sit out the silence honestly, and dine with them again",{h:9,c:5},"Her father says, as you leave, that thee can hold thy peace, which is a thing.",{flag:"susan"}),
+  O("Ask her mother about the price of hemp, and stay",{i:4,h:5},"Her mother has the Baltic prices by heart for twenty years.",{flag:"susan"}),
+  O("Make your excuses and go aboard, this once",{s:4,m:4},"Susannah sees thee to the door without a word of reproach. That is the reproach.")])};
 
 // ---- the new women, before the war and in it ----
 A("love_bess_p1",1,31,35,()=>F("bess"),"The Admiralty’s answer",
