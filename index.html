@@ -3964,7 +3964,7 @@ TC("d_comet",1806,1812,()=>dauAged(11,15)&&arced("quill_comes")&&!S.flags.fr_out
 
 TC("d_ball",1809,1815,()=>dauAged(15,18),"Her first ball",
  ["The port admiral gives a ball and Frances is to go. There have been three weeks of muslin. You are asked, as the only person present who has no opinion worth having, for your opinion."],
- [O("Give her your mother’s garnets",{h:11},"She puts them on, looks a long while in the glass and kisses you without speaking."),
+ [O("Give her your mother’s garnets",{h:11},"She puts them on, looks a long while in the glass and kisses you without speaking.",{flag:"garnets_gone"}),
   O("Stand by the door and glare at lieutenants",{h:4,c:4},"Not one dares approach for an hour. She comes across the room and asks whether you are on watch."),
   O("Dance with her first yourself",{h:9,r:3},"You tread on her once. She says that it was her fault, which is the first untruth you ever had of her.")]);
 
@@ -9671,7 +9671,7 @@ TC("mum_dies",1799,1830,()=>!F("mum_dead")&&yr()>=mumYear(),"A black-edged lette
   O("Write at once, and stay at your duty",{h:-10,r:2},"The letter takes three weeks to arrive. Harriet writes that she quite understands. She does not say that she is pleased.",{flag:"mum_dead"}),
   O("Pay for a stone, and have your father’s name cut beneath hers",{h:-6,p:-60,c:2},"The mason spells Alverstoke with a K and is made to do it again. It is the last thing you do for either of them in that churchyard.",{flag:"mum_dead"})]);
 TC("mum_after",1799,1818,()=>F("mum_dead")&&done3t("mum_dies"),"Your mother’s things",
- ["Harriet has sorted your mother’s boxes: the sampler, the Bible, the garnets (unless you gave them away), forty-one letters from you tied in tape, and a tin of buttons that no one can account for.","She asks what you would like. She adds that she would like the letters, if it is the same to you."],
+ [S=>"Harriet has sorted your mother’s boxes: the sampler, the Bible, "+(S.flags.garnets_gone?"":"the garnets, ")+"forty-one letters from you tied in tape, and a tin of buttons that no one can account for.","She asks what you would like. She adds that she would like the letters, if it is the same to you."],
  [O("Take the Bible and leave her the rest",{h:6,r:1},"She puts the tin of buttons in your sea chest as well. You find them at Madeira."),
   O("Give her everything, and ask for one letter only",{h:10},"The letter is the first you ever wrote, from the Hard, spelling Portsmouth with two Ts."),
   O("Have the lot sent to you",{h:2,i:-2},"It arrives in a crate. The purser asks whether it is a cannon.")]);
