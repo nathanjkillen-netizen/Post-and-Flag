@@ -449,6 +449,8 @@ body{overflow-x:clip}
 
 .presswhy{font-style:italic;font-size:.85em;opacity:.75;margin:.3rem 0 0}
 
+.sea.inset{max-width:440px;margin:.2rem auto .9rem}.sea.inset figcaption{font-size:13px}.sea.inset svg{width:100%;height:auto;display:block}
+
 </style><script>if(/\.netlify\.app$/.test(location.hostname))document.documentElement.className+=" nl"</script></head><body><div class="wrap"><header><h1>Post and Flag<small>A sea officer’s life, entry by entry</small></h1><div id="chart"></div></header>
 <div class="grid" id="grid"><main id="main"></main><aside id="side"></aside></div></div>
 <script>
@@ -7193,7 +7195,7 @@ function advance3(){
  const hoisted=flagTick();if(hoisted)S.note=hoisted;
 }
 function turns3(){const a=[];const sh=SHIPLINE[S.rank],ev=S.cur?EVENT[S.cur]:null;
- a[S.turn]={ship:sh,map:ev&&ev.map||["scilly","brittany","ushant","med"][S.rank],scenes:ev?[ev]:[]};return a}
+ a[S.turn]={ship:sh,map:ev&&ev.map||["scilly","brittany","ushant","med"][S.rank],mapx:!!(ev&&ev.map),scenes:ev?[ev]:[]};return a}
 function seasons3(){const a=[];a[S.turn]=QN[S.q%4]+" "+yr();return a}
 // a child of a late marriage is still a child when the story ends
 function youngFate(n,born,he){
@@ -10797,6 +10799,10 @@ function likely(o){if(o.risk){const pc=Math.round(odds(o.risk)*100);return `<spa
 function standing(){const i=S.i+S.r/4;return i>=90?"Powerful friends":i>=68?"Well befriended":i>=45?"Some friends":"Few friends"}
 
 function condText(c){return [c.hurt?`You are laid up: no work aloft or in boats for the next ${c.hurt*2} quarters.`:"",c.cloud?`You are out of favour: new interest counts for half for the next ${c.cloud*2} quarters.`:""].filter(Boolean).join(" ")}
+// a small chart of where you are, shown under a picture when the place matters
+function inset(sc,T){const k=sc.map||(part3()?(T.mapx?T.map:null):T.map);
+ if(!k||k==="portsmouth"||!CHARTS[k]||S.hp||S.retired||struck())return "";
+ return chart(k,sc.incident).replace('<figure class="sea','<figure class="sea inset')}
 function chart(key,cross){const c=CHARTS[key];if(!c)return "";const [x,y]=c.at,im=typeof MAPIMG!=="undefined"&&MAPIMG.includes(key);
  let rh="";for(let a=0;a<16;a++){const r=a*Math.PI/8;rh+=`<line x1="620" y1="190" x2="${620+Math.cos(r)*900}" y2="${190+Math.sin(r)*900}"/>`}
  const star=[0,1,2,3,4,5,6,7].map(k=>{const r=k*Math.PI/4,L=k%2?15:32;return `M620 190L${620+Math.cos(r-.25)*8} ${190+Math.sin(r-.25)*8}L${620+Math.cos(r)*L} ${190+Math.sin(r)*L}Z`}).join("");
@@ -10926,7 +10932,7 @@ function turnView(){
  }
  const sc=T.scenes[S.step-1];
  const body=sc.b.map(par=>{if(typeof par==="function")return `<p>${fill(par(S))}</p>`;const m=par.match(/^\{(anne|verrall|cert)\}$/);return `<p>${m?esc(DYN[m[1]](S)):fill(par)}</p>`}).join("");
- render(`${pic(sc.art||sc.h)||chart(sc.map||T.map,sc.incident)}${kicker}${sc.incident?'<p class="alarm">An incident</p>':""}<h2>${esc(heading(sc))}</h2>${body}${sc.rec?`<p class="rec">From the record: ${esc(sc.rec)}</p>`:""}
+ render(`${pic(sc.art||sc.h)?pic(sc.art||sc.h)+inset(sc,T):chart(sc.map||T.map,sc.incident)}${kicker}${sc.incident?'<p class="alarm">An incident</p>':""}<h2>${esc(heading(sc))}</h2>${body}${sc.rec?`<p class="rec">From the record: ${esc(sc.rec)}</p>`:""}
  <div class="choices">${sc.o.map((o,k)=>{const short=x=>!sc.incident&&!x.risk&&x.fx.p<0&&S.p<-x.fx.p,poor=short(o)&&!sc.o.every(short);return `<button class="choice" data-act="pick" data-k="${k}" ${poor||unmet(o)?"disabled":""}><span>${fill(o.t)}</span><small>${preview(o)}${poor?' <em>(you cannot afford this)</em>':""}${unmet(o)?' <em>('+(o.need&&"favours" in o.need?"nobody owes you one":o.need&&"i" in o.need?"you have too little standing":o.need&&"capPlan" in o.need?"you have no plan for it":"not yet within your skill")+')</em>':""}</small></button>${o.risk&&navalRisk(o)?pressButton(k):o.risk&&favours()?`<button class="byfav" data-act="fav" data-k="${k}">Call in a favour: make it certain ${favDots(favours())}</button>`:""}`}).join("")}${pressNote(sc)}</div>`,(S.entry||0)+1);
 }
 const plateOf=(id,alt)=>`<img src="pic-${id}.jpg" alt="${alt}" style="display:block;width:100%;max-width:100%;height:auto;margin:.8rem 0">`;
