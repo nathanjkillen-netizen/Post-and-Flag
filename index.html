@@ -6841,15 +6841,20 @@ function renewView(){
  <button class="choice" data-act="acc" data-k="let:fair"><span>Ask £${v}, a fair rent</span><small>A seven-year lease.</small></button>
  ${old<v?`<button class="choice" data-act="acc" data-k="let:old"><span>Renew at the old £${old}</span><small>You will be remembered for it. Fewer arrears.</small></button>`:""}</div>`);
 }
-function affairsView(msg){
- const a=acc();const can=x=>S.p>=L(x);
- const btn=(k,t,ok)=>`<button class="small" data-act="acc" data-k="${k}" ${ok?"":"disabled"}>${t}</button>`;
- const owned=Object.keys(a.prop).map(id=>{const o=a.prop[id],P=PROPS[id],room=Math.floor(holdingWorth(id,o)*2/3)-o.debt;
+// one holding, and one property for sale: shown in Your affairs and on the harbour plan
+function holdBlock(id,btn){const a=acc(),can=x=>S.p>=L(x);const o=a.prop[id],P=PROPS[id],room=Math.floor(holdingWorth(id,o)*2/3)-o.debt;
   return `<div class="holding" data-hold="${id}"><h4>${esc(P.n)}</h4><p>${o.rent?"Let to "+esc(o.who)+" at £"+o.rent+" a year"+(o.lease?" until "+Math.floor(o.lease/4):""):"Empty, to be let at next quarter day"}. ${roofSay(o.cond)[0].toUpperCase()+roofSay(o.cond).slice(1)}. Would let now at about £${lettingValue(id,o)}.${o.debt?" Mortgaged for £"+o.debt+".":""}${o.build?" Men at work: "+esc(P.works[o.build[0]][0].toLowerCase())+".":""}</p>
   <div class="row">${btn("repair:"+id,"Repair (£"+Math.round(P.price*.04)+")",o.cond<90&&can(Math.round(P.price*.04)))}${Object.entries(P.works).filter(([w])=>!o.works.includes(w)&&!(o.build&&o.build[0]===w)).map(([w,x])=>btn("work:"+id+":"+w,esc(x[0])+" (£"+x[1]+", +£"+x[2]+" a year at the next lease)",!o.build&&can(x[1]))).join("")}
-  ${o.debt?btn("repay:"+id,"Pay off £"+Math.min(50,o.debt),can(Math.min(50,o.debt))):""}${room>=50?btn("borrow:"+id,"Borrow £50 more",true):""}${btn("sell:"+id,"Sell for £"+saleValue(id,o)+(o.debt?" (£"+(saleValue(id,o)-o.debt)+" after the mortgage)":""),true)}</div></div>`}).join("");
- const market=Object.keys(PROPS).filter(id=>!a.prop[id]).map(id=>{const P=PROPS[id],dep=Math.ceil(P.price/3);
-  return `<div class="holding" data-hold="${id}"><h4>${esc(P.n)}</h4><p>${esc(P.d)} Price £${P.price}. Lets at about £${Math.round(P.rent*rentIndex())} a year.</p><div class="row">${btn("buy:"+id,"Buy outright",can(P.price))}${btn("mort:"+id,"£"+dep+" down, mortgage the rest at 5%",can(dep))}</div></div>`}).join("");
+  ${o.debt?btn("repay:"+id,"Pay off £"+Math.min(50,o.debt),can(Math.min(50,o.debt))):""}${room>=50?btn("borrow:"+id,"Borrow £50 more",true):""}${btn("sell:"+id,"Sell for £"+saleValue(id,o)+(o.debt?" (£"+(saleValue(id,o)-o.debt)+" after the mortgage)":""),true)}</div></div>`}
+function marketBlock(id,btn){const a=acc(),can=x=>S.p>=L(x);const P=PROPS[id],dep=Math.ceil(P.price/3);
+  return `<div class="holding" data-hold="${id}"><h4>${esc(P.n)}</h4><p>${esc(P.d)} Price £${P.price}. Lets at about £${Math.round(P.rent*rentIndex())} a year.</p><div class="row">${btn("buy:"+id,"Buy outright",can(P.price))}${btn("mort:"+id,"£"+dep+" down, mortgage the rest at 5%",can(dep))}</div></div>`}
+let PLATE=null,HMSG="";
+function affairsView(msg){
+ if(PLATE){const id=PLATE;PLATE=null;HMSG=msg||"";save();turnView();openPlace(id);return}
+ const a=acc();const can=x=>S.p>=L(x);
+ const btn=(k,t,ok)=>`<button class="small" data-act="acc" data-k="${k}" ${ok?"":"disabled"}>${t}</button>`;
+ const owned=Object.keys(a.prop).map(id=>holdBlock(id,btn)).join("");
+ const market=Object.keys(PROPS).filter(id=>!a.prop[id]).map(id=>marketBlock(id,btn)).join("");
  const vens=Object.entries(VENTURES).filter(([id,V])=>yr()>=V.from&&yr()<=V.to).map(([id,V])=>{const held=a.ven.find(v=>v.id===id);
   return `<div class="holding"><h4>${esc(V.n)}</h4><p>${esc(V.d)} ${held?"Your money is in: expect news about "+Math.floor(held.due/4)+".":"£"+V.cost+", about "+(V.q/4===1?"a year":V.q/4+" years")+"."}</p>${held?"":`<div class="row">${btn("ven:"+id,"Venture £"+V.cost,can(V.cost))}</div>`}</div>`}).join("");
  const town=`<h3>London</h3><p>${a.town?"You keep "+esc(TOWN[a.town].it)+".":"You have no footing in town."} Being seen there makes interest. It is paid for at each Lady Day and Michaelmas.</p>`+
@@ -7497,8 +7502,8 @@ function ofAge(id){
 const BW=1264,BH=848,BINK="#4a3a28";
 // which place each duty belongs to, by part and in the order of the duty lists
 const DUTYAT={1:["ship","ship","point","point","home","road"],2:["ship","ship","ship","point","home","road"],3:["ship","ship","ship","yard","home","road"]};
-const SPOT={ship:[498,690],home:[100,372],yard:[790,262],road:[1168,52],point:[640,508],
- cottages:[262,386],myhouse:[372,366],garden:[170,288],inn:[628,508],lodging:[806,512],farm:[1012,222]};
+const SPOT={ship:[498,690],home:[100,352],yard:[790,262],road:[1168,52],point:[640,508],
+ cottages:[252,442],myhouse:[392,338],garden:[190,246],inn:[572,560],lodging:[872,500],farm:[1012,222]};
 
 function bShip(s,sails){
  // painted ships, bow to the left, trimmed at the waterline; the ensign and the wake are drawn
@@ -7565,9 +7570,8 @@ function placeBody(id){
   if(id==="yard")tools=`<button class="small" data-act="shipopen">Hull, refit and stores</button>`;
   if(id==="home")tools=`<button class="small" data-act="people">Your people</button><button class="small" data-act="acc" data-k="open">Your affairs</button>`;
   if(id==="road")tools=`<button class="small" data-act="acc" data-k="open">London, the funds and ventures</button>`;
-  if(PROPS[id]){const o=acc().prop[id],P=PROPS[id];
-   h=`<p>${o?(o.rent?"Let to "+esc(o.who)+" at £"+o.rent+" a year. ":"Empty until next quarter day. ")+roofSay(o.cond)[0].toUpperCase()+roofSay(o.cond).slice(1)+".":esc(P.d)+" Price £"+P.price+"; lets at about £"+P.rent+" a year."}</p>`;
-   tools=`<button class="small" data-act="acc" data-k="open:${id}">${o?"Manage it":"See about buying it"}</button>`}
+  if(PROPS[id]){const m=HMSG;HMSG="";const pb=(k,t,ok)=>`<button class="small" data-act="pacc" data-k="${k}" ${ok?"":"disabled"}>${t}</button>`;
+   h=(m?`<p class="rec">${esc(m)}</p>`:"")+(acc().prop[id]?holdBlock(id,pb):marketBlock(id,pb))}
  }else if(id==="home")h+=`<p class="sub">Your mother and Harriet are at Alverstoke.</p>`;
  return (h||tools?"":"<p>Nothing to be done here this quarter.</p>")+h+(tools?`<div class="row">${tools}</div>`:"");
 }
@@ -7583,7 +7587,7 @@ function boardView(T,kicker,note){
  const live=id=>DUTYAT[part()].some(d=>d===id);
  return `<div class="boardscroll"><div class="board" id="board">${boardArt(away)}
  <div class="cartouche"><b>Portsmouth Harbour</b><i>${esc(part3()?styled():(part2()||S.done?"Lieutenant ":"Mr ")+S.name)}</i></div>
- ${ps.map((p,n)=>`<button data-n="${n+1}" class="place${live(p.id)?" live":""}${p.tag==="For sale"?" sale":""}" style="${at(SPOT[p.id])}" data-act="place" data-k="${p.id}">${p.tag?`<em class="${p.tag==="Yours"?"own":p.tag==="For sale"?"sale":"warn"}">${p.tag}</em>`:""}<span>${esc(p.n)}</span>${p.note?`<small>${esc(p.note)}</small>`:""}</button>`).join("")}
+ ${ps.map((p,n)=>`<button data-n="${n+1}" class="place${live(p.id)?" live":""}${p.tag==="For sale"||p.prop?" sale":""}" style="${at(SPOT[p.id])}" data-act="place" data-k="${p.id}">${p.tag?`<em class="${p.tag==="Yours"?"own":p.tag==="For sale"?"sale":"warn"}">${p.tag}</em>`:""}<span>${esc(p.n)}</span>${p.note?`<small>${esc(p.note)}</small>`:""}</button>`).join("")}
  <div id="plate" hidden></div></div><ol class="key">${ps.map(p=>`<li>${esc(p.n)}${p.tag?" ("+p.tag.toLowerCase()+")":""}</li>`).join("")}</ol></div>
  <div class="below">${kicker}${note}<h2>Your time this quarter</h2><p>Duty takes most of it. Choose a marked place on the plan, or from this list. The marks show what each usually does; it does not always fall out so.</p>
  ${glossary()}
@@ -11103,6 +11107,7 @@ document.addEventListener("click",e=>{
  const b=e.target.closest("button[data-act]");if(!b)return;const a=b.dataset.act,k=+b.dataset.k;
  if(a==="home"){if(!(part2()||part3())||S.done3)return turnView();return homeAct(b.dataset.k)}
  if(a==="acc"){if(!part3()||S.done3)return turnView();return accAct(b.dataset.k)}
+ if(a==="pacc"){if(!part3()||S.done3)return turnView();PLATE=b.dataset.k.split(":")[1];return accAct(b.dataset.k)}
  if(a==="people")return peopleView();
  if(a==="sound"){soundToggle();return menu()}
  if(a==="guide")return guideView();
