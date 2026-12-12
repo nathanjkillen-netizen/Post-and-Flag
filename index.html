@@ -453,6 +453,14 @@ body{overflow-x:clip}
 
 .holding h4 .age{font:italic 14px Fell,serif;color:var(--soft);margin-left:.4em}
 
+/* the career in figures: labels and values share a line and wrap, never push the page sideways */
+[data-doc=memoir] table.acc,[data-doc=memoir] table.acc tbody{display:block;width:100%;max-width:100%}
+[data-doc=memoir] table.acc tr{display:flex;justify-content:space-between;align-items:baseline;gap:1em;border-bottom:1px solid rgba(128,110,80,.35)}
+[data-doc=memoir] table.acc td{display:block;border:0;min-width:0;white-space:normal;overflow-wrap:anywhere}
+[data-doc=memoir] table.acc td:first-child{flex:0 0 auto;max-width:48%}
+[data-doc=memoir] table.acc td+td{flex:1 1 auto;text-align:right;padding-left:0}
+[data-doc=memoir] .sheet{overflow-x:hidden}
+
 </style><script>if(/\.netlify\.app$/.test(location.hostname))document.documentElement.className+=" nl"</script></head><body><div class="wrap"><header><h1>Post and Flag<small>A sea officer’s life, entry by entry</small></h1><div id="chart"></div></header>
 <div class="grid" id="grid"><main id="main"></main><aside id="side"></aside></div></div>
 <script>
