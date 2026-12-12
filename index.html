@@ -3567,13 +3567,19 @@ const lady=k=>{if(!S.flags.married)return "";if(k&&!S.ladyFirst)S.ladyFirst=k;co
 const VTITLES=["Wickham","Portchester","Rowner","Titchfield","Cams"];
 const vTitle=()=>S.vtitle||surname();
 const sonStyle=()=>S.honour===4?"Viscount "+vTitle():"the Honourable Edward "+surname();
+const HUSBAND={flag:"Lacey",survey:"Ingram",contract:"Brough",prisoner:"de Saint-Aubin",curate:"Dove",verrall:"Verrall",marine:"Tolland",yankee:"Starbuck"};
+const husband=()=>{const id=Object.keys(HUSBAND).find(i=>S.flags["wed_"+i]);return id?HUSBAND[id]:""};
+const missis=()=>husband()==="de Saint-Aubin"?"Madame ":"Mrs ";
+const cap1=t=>t?t[0].toUpperCase()+t.slice(1):t;
+// a married daughter is known by her husband's name
+const dauMarried=()=>{const m=husband();return m?(S.honour===4?"Lady Frances "+m:S.honour>=2?"the Honourable "+missis()+m:missis()+m):""};
 const dauStyle=()=>(S.honour===4?"Lady":"the Honourable")+" Frances "+surname();
 const dauWed=()=>Object.keys(SUIT).some(id=>S.flags["wed_"+id]);
 function childStyles(){
  if((S.honour||0)<2)return [];
  const out=[];
  if(sonBorn()&&!S.flags.son_lost)out.push(["Edward",sonStyle()]);
- if(dauBorn()&&!S.flags.dau_lost)out.push(["Frances",dauWed()?(S.honour===4?"Lady Frances":"the Honourable Frances")+", by her married name":dauStyle()]);
+ if(dauBorn()&&!S.flags.dau_lost)out.push(["Frances",dauWed()&&husband()?dauMarried():dauStyle()]);
  return out;
 }
 function styleLine(){
@@ -5747,8 +5753,8 @@ for(const line of RELT.trim().split("\n")){const [h,p]=line.split("|");REL[h]=p.
 
 // ---- the people ----
 Object.assign(CAST,{
- son:{n:()=>{const c=childStyles().find(x=>x[0]==="Edward");return c?c[1]:(S.honour===1?"Edward, heir to the baronetcy":"Edward")},d:"Your son."},
- dau:{n:()=>{const c=childStyles().find(x=>x[0]==="Frances");return c?c[1]:"Frances"},d:"Your daughter."},
+ son:{n:()=>{const c=childStyles().find(x=>x[0]==="Edward");return c?cap1(c[1]):(S.honour===1?"Edward, heir to the baronetcy":"Edward")},d:"Your son."},
+ dau:{n:()=>{const c=childStyles().find(x=>x[0]==="Frances");if(dauWed()&&husband()){const m=dauMarried();return cap1(m)+(/^Lady Frances/.test(m)?"":" (Frances)")}return c?cap1(c[1]):"Frances"},d:"Your daughter."},
  fortescue:{n:()=>"Captain Fortescue",d:"Your first patron, who remembers the old frigate as faster than she was."},
  bellamy:{n:()=>"Captain Bellamy",d:"Spare, grey, exceedingly clean and reputed impossible."},
  roland:{n:()=>"Sir Roland",d:"Has a borough, and a long memory for how it was used."},
@@ -5757,6 +5763,7 @@ Object.assign(CAST,{
  tolley:{n:()=>"Tolley",d:"A seaman from Shields who cannot stay away from his wife."},
  verrall:{n:()=>"Verrall",d:"Shared your berth. Has an uncle."}
 });
+CAST.harriet.n=()=>S.flags.har_wed_ned?"Mrs Lisle (Harriet)":S.flags.har_tuff?"Mrs Tuffnell (Harriet)":"Harriet";
 const KIN={wife:"Family",son:"Family",dau:"Family",harriet:"Family",friend:"Your friend",fortescue:"Patrons",bellamy:"Patrons",roland:"Patrons",gent:"Patrons",fanshawe:"Patrons",haines:"Shipmates and others",orde:"Shipmates and others",crouch:"Shipmates and others",tolley:"Shipmates and others",quill:"Shipmates and others",verrall:"Rivals",sleath:"Rivals"};
 const GROUPS=["Family","Your friend","Patrons","Shipmates and others","Rivals"];
 const WORDS={
