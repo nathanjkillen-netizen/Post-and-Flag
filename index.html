@@ -4106,7 +4106,7 @@ T("fo_last",1807,1813,()=>F("pat_fort"),"A packet from Bath",
   O("Drink to him in your cabin, alone",{c:2,h:-2},"The bottle was a present of his. It is not good.")]);
 
 // ---- Sir Roland ----
-T("ve_seat",1798,1812,()=>F("pat_verr"),"A seat in the House",
+T("ve_seat",1798,1812,()=>F("pat_verr")&&(S.honour||0)<2,"A seat in the House",
  [S=>S.flags.verr_broke?"Sir Roland has not forgiven you the beef, but he has a seat going and a Ministry that wants sailors in it, and he is a man who can swallow a great deal on a quarterly basis.":"Sir Roland offers you his borough. The eleven voters have been consulted, by which he means informed."],
  [O("Take the seat and vote as he wishes",{i:15,r:-6,h:3,p:-600},"You are returned unopposed. You sit three times in the first session, once awake.",{flag:"mp_verr"}),
   O("Take it on condition of voting your conscience",null,null,{risk:{p:.55,good:[{i:6,r:8},"He is so astonished that he agrees. You discover that you have a conscience on the subject of seamen’s pay and use it freely.",null],bad:[{i:-9},"“Your what?” says Sir Roland, and gives the seat to a nabob."]}}),
@@ -6178,7 +6178,7 @@ B1("bel_s_talk","p",()=>faith()==="s","It is said that you doubt",["Something yo
 B1("bel_s_men","s",()=>faith()==="s","A question in the middle watch",["The old quartermaster, who has seen you at the rail on many nights, asks whether you think there is anything up there. He has buried a wife since the spring."],[
  O("Tell him that you do not know, and listen",{h:3,men:8},"He talks of her until the watch is called. It seems to be what he wanted."),
  O("Tell him what he hopes to hear",{men:5,r:-1},"He thanks you. You stay a long while looking up after he has gone.")],"quarterdeck");
-B1("bel_g_seat","l",()=>mySide()==="g"&&yr()!==1806&&yr()<1830,"The ministry has a use for you",["The government wants a naval man to speak up for the estimates. There is a safe borough, and a good appointment to follow for a member who votes as he ought."],[
+B1("bel_g_seat","l",()=>(S.honour||0)<2&&mySide()==="g"&&yr()!==1806&&yr()<1830,"The ministry has a use for you",["The government wants a naval man to speak up for the estimates. There is a safe borough, and a good appointment to follow for a member who votes as he ought."],[
  O("Take both",{i:14,p:-400,r:-5},"You speak twice, briefly, and vote a hundred and nine times."),
  O("Take neither, with thanks",{r:6,i:-3},"They are not offended. They are making a list."),
  O("Recommend a poorer friend for the appointment",{r:5,i:3,h:3},"He has it, and does not know why.")],"commons");
@@ -6516,7 +6516,7 @@ function ministryScene(next){
 }
 
 // ---- a seat for a reformer ----
-B1("bel_w_seat","l",()=>mySide()==="w"&&yr()<1832&&!S.flags.mp_g&&!S.flags.mp_w,"A borough that is not for sale",["A deputation from a northern town waits upon you: a draper, a surgeon and a very large shipowner. They want a naval man who will speak for reform, and they cannot offer him any appointment afterwards, having none."],[
+B1("bel_w_seat","l",()=>(S.honour||0)<2&&mySide()==="w"&&yr()<1832&&!S.flags.mp_g&&!S.flags.mp_w,"A borough that is not for sale",["A deputation from a northern town waits upon you: a draper, a surgeon and a very large shipowner. They want a naval man who will speak for reform, and they cannot offer him any appointment afterwards, having none."],[
  O("Stand, and pay your own way",{p:-700,i:-6,r:8,h:-4},"You are returned by sixty votes and carried to the inn in a chair. In the House you speak on seamen’s wages to a score of members, two of them awake.",{do:()=>{S.flags.mp_w=true}}),
  O("Send money for their man, and stay at sea",{p:-200,r:3},"Their man loses honourably and sends you his speech."),
  O("Tell them that an officer on the active list had better not",{i:2,s:2},"The shipowner says that he had heard you were bolder. The surgeon says nothing, and shakes your hand.")],"hustings");
@@ -7180,7 +7180,7 @@ function chooseScene0(){
 }
 function drawPool(){
  const y=yr();
- const list=Object.keys(POOL).filter(k=>!S.seen[k]&&can(k)&&!(k==="p21"&&S.cm)&&POOL[k].includes(S.rank)&&!(EVENT[k].from>y)&&!(EVENT[k].to<y)&&opted(k,.75)).map(k=>[k,1]);
+ const list=Object.keys(POOL).filter(k=>!S.seen[k]&&can(k)&&!(k==="p21"&&S.cm)&&!(k==="v_election"&&(S.honour||0)>=2)&&POOL[k].includes(S.rank)&&!(EVENT[k].from>y)&&!(EVENT[k].to<y)&&opted(k,.75)).map(k=>[k,1]);
  return list.length?weighted(list):null;
 }
 // a date of the age: an action asks for your standing, other matters may pass you by
