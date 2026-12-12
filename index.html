@@ -9768,8 +9768,8 @@ TIP("tip_agent2","Your agent’s other clients",[
 TIP("tip_lloyds","A subscription at Lloyd’s",[
  "A committee at Lloyd’s is getting up a subscription to relieve the families of seamen lost in the war. It will be known, and printed, and the list of the subscribers will be seen by anybody who looks.",
  "A gentleman who takes your hand at the door says that a sea officer’s name would do the cause more good than his own."],
- ["Put your name down handsomely",venture("the committee",1600,false,"It is printed in the next number, and several people remark upon it with approval.","It is printed, and one of your own old shipmates writes to ask why you gave so little.")],
- ["Subscribe a modest sum",venture("the committee",400,false,"It is a decent figure, quietly noted.","It is lost among the thousands, and nobody says a word.")],
+ ["Put your name down handsomely",{p:-300,r:4},"It is printed in the next number, and several people remark upon it with approval. The money is gone, and goes to the widows."],
+ ["Subscribe a modest sum",{p:-60,r:1},"It is a decent figure, quietly noted, and it goes to the widows."],
  ["Give your time instead",{m:3,men:2,r:2},"You sit on a committee for a quarter, learn a great deal about the widows of the service, and are thanked."]);
 TIP("tip_neighbour","A neighbour’s son",[
  "A neighbour at Alverstoke has a son in the Customs who has been to Hamburg and says that the merchants there are becoming uneasy. He tells you across the garden wall, in a tone of someone passing the salt.",
