@@ -11098,7 +11098,7 @@ function commission(){
  const i=S.i+S.r/4;
  const j=i-lv().rank+(S.acting?8:0);S.done=j>=102?{rank:"A",date:"November 1790"}:j>=80?{rank:"B",date:"December 1790"}:j>=56?{rank:"C",date:"spring 1791"}:{rank:"D",date:"summer 1791"};
 }
-function ltShip(r){const a=S.attempts;return a===1?{A:"Ship, a frigate of thirty-two guns",B:"Ship the Resolve",C:"Ship, of the line, at Spithead",D:"Sloop of war"}[r]:(a===2?(r<="B"?"Ship, a frigate":"Ship, of the line, at Spithead"):(r<="B"?"Ship, a frigate":"Sloop of war"))}
+function ltShip(r){const a=S.attempts,F="Ship the Amphion, a frigate of thirty-two guns",L="Ship the Valiant, of the line, at Spithead",P="Sloop the Wasp";return a===1?{A:F,B:"Ship the Resolve",C:L,D:P}[r]:(a===2?(r<="B"?F:L):(r<="B"?F:P))}
 function ending(){
  if(part2())return turnView();
  const d=S.done;
