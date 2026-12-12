@@ -7591,7 +7591,7 @@ function boardView(T,kicker,note){
  const at=([x,y])=>`left:${x/BW*100}%;top:${y/BH*100}%`;
  const live=id=>DUTYAT[part()].some(d=>d===id);
  return `<div class="boardscroll"><div class="board" id="board">${boardArt(away)}
- <div class="cartouche"><b>Portsmouth Harbour</b><i>${esc(part3()?styled():(part2()||S.done?"Lieutenant ":"Mr ")+S.name)}</i></div>
+ <div class="cartouche"><b>Portsmouth Harbour</b><i>${esc(part3()?styled():early(part2()||S.done?"Lieutenant":"Midshipman"))}</i></div>
  ${ps.map((p,n)=>`<button data-n="${n+1}" class="place${live(p.id)?" live":""}${p.tag==="For sale"||p.prop?" sale":""}" style="${at(SPOT[p.id])}" data-act="place" data-k="${p.id}">${p.tag?`<em class="${p.tag==="Yours"?"own":p.tag==="For sale"?"sale":"warn"}">${p.tag}</em>`:""}<span>${esc(p.n)}</span>${p.note?`<small>${esc(p.note)}</small>`:""}</button>`).join("")}
  <div id="plate" hidden></div></div><ol class="key">${ps.map(p=>`<li>${esc(p.n)}${p.tag?" ("+p.tag.toLowerCase()+")":""}</li>`).join("")}</ol></div>
  <div class="below">${kicker}${note}<h2>Your time this quarter</h2><p>Duty takes most of it. Choose a marked place on the plan, or from this list. The marks show what each usually does; it does not always fall out so.</p>
@@ -8740,7 +8740,7 @@ function navyEnter(end){
  const arms=part3()&&S.arms&&entitled()?cleanArms(S.arms):null;
  if(arms&&!supported())delete arms.sup;
  const rank=part3()?rankName():ranked();
- MEMOIR=navyClean({id:S.listId,style:part3()?styled():(rank==="Midshipman"?"Mr ":rank+" ")+S.name,rank,end,year:Number((part3()?String(yr()):(seasons()[Math.min(S.turn,seasons().length-1)]||"").slice(-4)))||0,
+ MEMOIR=navyClean({id:S.listId,style:part3()?styled():early(rank),rank,end,year:Number((part3()?String(yr()):(seasons()[Math.min(S.turn,seasons().length-1)]||"").slice(-4)))||0,
   score:mark?Number(mark.textContent):0,h:S.honour||0,b:S.bart?1:0,hd:S.diff==="hard"?1:0,honours:honourList(),arms,paras});
  const list=navyAll().filter(e=>e.id!==MEMOIR.id);
  list.unshift(MEMOIR);navyPut(list.slice(0,100));
@@ -10821,6 +10821,8 @@ function condText(c){return [c.hurt?`You are laid up: no work aloft or in boats 
 // as a lieutenant the sure way at sea is to lead it yourself, and the price is a wound
 const leadBar=()=>S.cond&&S.cond.hurt?"you are laid up":"";
 const leadButton=k=>`<button class="byfav byfav-press" data-act="lead" data-k="${k}"${leadBar()?" disabled":""}>Lead it yourself, whatever it costs: make it certain</button>`;
+// how you are styled before you command: a lord's younger son is never plain Mr
+const early=rank=>(rank==="Midshipman"?(has("courtesy")?"":"Mr "):rank+" ")+(has("courtesy")?"Lord ":"")+S.name;
 // a favour buys a shore matter, never an action at sea
 const navalScene=(sc,T)=>S.part<3&&!!(sc.incident||(sc.map&&sc.map!=="portsmouth")||(!sc.map&&/^HM /.test(T.ship||"")&&T.map&&T.map!=="portsmouth"));
 // a small chart of where you are, shown under a picture when the place matters
@@ -10847,7 +10849,7 @@ function side(){
  $("grid").classList.toggle("solo",!S);
  if(!S){$("side").innerHTML="";return}
  const two=part2()||part3(),age=ageNow(),rank=part3()?rankName():ranked();
- const who=part3()?styled():(rank==="Midshipman"?"Mr ":rank+" ")+S.name;
+ const who=part3()?styled():early(rank);
  const cell=(n,v,bar,cls)=>`<div${cls?` class="${cls}"`:""}><span>${n}</span><b>${v}</b>${bar===undefined?"":`<i><em style="width:${Math.max(2,Math.min(100,bar))}%"></em></i>`}</div>`;
  const g=(n,k)=>cell(n,wordFor(S[k]),S[k]);
  const flags=[S.flags&&S.flags.dr&&!part2()&&!part3()?"Before the mast":"",S.cond.hurt?"Laid up":"",S.cond.cloud?"Out of favour":"",(typeof patronOn==="function"&&patronOn())?"Spoken for":"",(S.part===3&&S.q<(S.pressUntil||0))?"Hard used":"",(S.black||0)>=2?"The Admiralty is displeased":""].filter(Boolean);
