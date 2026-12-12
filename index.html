@@ -9238,16 +9238,23 @@ const clamp01=x=>Math.max(0,Math.min(1,x));
 const ready=()=>S.ship?((S.ship.hull||0)+(S.ship.gun||0)+(S.ship.smart||0))/3:50;
 const edge2=()=>clamp01((S.r-40)/40)*.4+clamp01(((S.s+S.n+S.c)/3-50)/35)*.4+clamp01(((S.i||0)-10)/50)*.2;
 const edge3=()=>clamp01((ready()-40)/40)*.35+clamp01((S.r-45)/40)*.3+clamp01(((S.s+S.n+S.c)/3-55)/35)*.2+clamp01(((S.deeds||0)-(S.d0||0))/3)*.15;
+// has the first lieutenant gone, and left you the place? (the "First lieutenant" turn is behind you)
+const no1=()=>{const i=TURNS2.findIndex(t=>t.scenes.some(s=>s.h==="First lieutenant"));return i>=0&&S.turn>=i};
 const OPP2=[],OPP3=[];
 const o2=(k,when,h,b,o,x)=>{OPP2.push({k:"o2_"+k,when});EVENT["o2_"+k]=sc(h,[b].flat(),o,Object.assign({key:h},x))};
 const o3=(k,ranks,min,h,b,o,x)=>{OPP3.push({k:"o3_"+k,ranks,min});EVENT["o3_"+k]=sc(h,[b].flat(),o,Object.assign({key:h,incident:true},x))};
 
 // ===== lieutenant: nine occasions, each gated by what you have shown =====
-o2("cutout",()=>S.c>=55,"A vessel in the roads",
+o2("cutout",()=>S.c>=55&&!no1(),"A vessel in the roads",
  ["The first lieutenant has been watching a French brig at her moorings for a week. She lies under a battery that is thought to be asleep. He says, to nobody in particular, that she could be cut out by four boats on a dark night, and that he would trust the boats to one particular junior officer."],
  [G("Take the boats in",K("c",.55,[{d:10,r:5,men:5,p:150},"The brig’s watch is at supper. You are alongside, over her rail and through her cable before the battery has finished waking. By dawn she is yours and the French are firing at the horizon."],[{d:2,men:-6,s:-1,i:-4},"The boats find the brig’s watch awake and her guns loaded. You get two of them out again with the wounded, and a long explanation to write."]),{deed:[1,0],need:{c:60}}),
   O("Offer to pilot the boats, and let him lead",{n:3,r:2,i:2},"He takes her, and writes that you showed him the channel. It is a kind line, and a short one."),
   O("Say it cannot be done without the launch",{h:2,i:-3},"You are right. He says nothing, and the brig sails on the next tide.")]);
+o2("cutout1",()=>S.c>=55&&no1(),"A vessel in the roads",
+ ["You have been watching a French brig at her moorings for a week. She lies under a battery that is thought to be asleep. The captain, walking the quarterdeck beside you, remarks to nobody in particular that she could be cut out by four boats on a dark night, and that he would trust the boats to one particular officer. He is looking at the brig, but he is walking at your elbow."],
+ [G("Take the boats in",K("c",.55,[{d:10,r:5,men:5,p:150},"The brig’s watch is at supper. You are alongside, over her rail and through her cable before the battery has finished waking. By dawn she is yours and the French are firing at the horizon."],[{d:2,men:-6,s:-1,i:-4},"The boats find the brig’s watch awake and her guns loaded. You get two of them out again with the wounded, and a long explanation to write."]),{deed:[1,0],need:{c:60}}),
+  O("Offer to pilot the boats, and let the second lieutenant lead",{n:3,r:2,i:2},"He takes her, and writes that you showed him the channel. It is a kind line, and a short one."),
+  O("Say it cannot be done without the launch",{h:2,i:-3},"You are right. The captain says nothing, and the brig sails on the next tide.")]);
 o2("prizemaster",()=>S.s>=55,"A prize, and thirty miles of dirty weather",
  ["The frigate has taken a rich Dutch merchantman. You are sent as prize-master with nine men, to carry her into Plymouth. The wind has other plans, and so does a French privateer that has been waiting where the Channel narrows."],
  [G("Carry sail and run for it",K("s",.55,[{d:9,r:4,men:4,p:300},"You make Plymouth Sound in a gale with her topgallants gone and a privateer’s lantern a mile astern. The agent counts the cargo twice, and then counts you."],[{d:1,men:-5,p:-100},"The privateer comes down on your quarter, and you strike. You are exchanged in three months, with an inquiry to follow."]),{deed:[1,0],need:{s:60}}),
@@ -9274,7 +9281,7 @@ o2("despatch",()=>S.n>=55,"A despatch through the blockade",
   O("Go by the longer coast and the neutral port",{n:3,i:2},"You arrive late and unharmed. The despatch is read."),
   O("Send it overland and keep the cutter",{h:2,i:-3},"The courier is robbed near Elvas.")]);
 o2("fire",()=>S.s>=45,"Fire in the afterhold",
- ["Smoke from the spirit room, and the powder not thirty feet from it. The captain is ashore and the first lieutenant is looking at you as if he would rather be in any other ship."],
+ [S=>no1()?"Smoke from the spirit room, and the powder not thirty feet from it. The captain is ashore, which makes the ship yours, and the whole watch is looking at you as if it would rather be in any other ship.":"Smoke from the spirit room, and the powder not thirty feet from it. The captain is ashore and the first lieutenant is looking at you as if he would rather be in any other ship."],
  [G("Go below with the fire party and flood the magazine",K("c",.55,[{d:9,r:5,men:7},"It takes forty minutes and the skin from both your hands. The magazine is flooded, the ship is saved, and the captain’s thanks arrive with a bottle of his own claret."],[{d:1,men:-5,h:-4,s:-1},"You get the powder wet, but the fire runs forward. It is put out at the cost of the foremast and a third of the stores."]),{deed:[1,0],need:{c:55}}),
   O("Fight it from the deck with buckets and the engine",{s:2,men:3,r:1},"It is put out after an hour, and the ship does not think about it afterwards."),
   O("Report it to the captain and wait for orders",{i:-3,men:-3},"You were correct. It is not enough.")]);
