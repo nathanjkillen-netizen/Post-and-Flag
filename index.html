@@ -7097,6 +7097,7 @@ function chooseScene0(){
  if((S.rank===1||S.rank===2)&&q>=S.flagQ){
   S.since=0;return tell("flag")}
  if(S.rank===1&&!broad()&&((S.since>=14&&gain>=60)||S.since>=28)){S.since=0;return tell("line")}
+ {const pl=patronScene();if(pl)return pl}
  {const op=oppScene3();if(op)return op}
  const child=()=>Object.keys(KIDS).find(k=>!done(k)&&KIDS[k]()&&can(k));
  // what you did earlier comes back first
@@ -7901,7 +7902,7 @@ function chosenFor(k){
  const odds=size===2?(easy?[.25,.5,.8]:[.12,.3,.65]):(easy?[.3,.5,.7]:[.2,.3,.45]);
  // a career that has been passed over is not passed over for ever: each action missed in a row improves the next chance
  const catchUp=Math.min(.36,.12*(S.missedAct||0));
- const yes=Math.random()<Math.min(.95,odds[r]+catchUp);
+ const yes=Math.random()<Math.min(.95,odds[r]+catchUp+(typeof patronOn==="function"&&patronOn()?.18:0));
  S.missedAct=yes?0:(S.missedAct||0)+1;
  return yes;
 }
@@ -9548,9 +9549,22 @@ function oppScene3(){
  if(!part3()||S.retired||S.rank>2||onHalfPay()||(typeof broad==="function"&&broad()))return null;
  const done=Object.keys(S.seen||{}).filter(k=>/^o3_/.test(k)).length,cap=S.rank===0?5:S.rank===1?8:5;
  if(done>=cap||S.q-(S.oppQ||0)<2)return null;
- if(Math.random()>=.07+.4*edge3())return null;
+ if(Math.random()>=(.07+.4*edge3())*(patronOn()?1.6:1))return null;
  const k=oppPick(OPP3,o=>o.ranks.includes(S.rank)&&can(o.k));
  if(k)S.oppQ=S.q;return k;
+}
+
+// ===== a letter to your patron: a limited ask that costs Interest (or a favour you are owed) and keeps your name before them =====
+const patronOn=()=>S&&S.part===3&&S.q<(S.patronUntil||0);
+EVENT.patron_letter=sc("A letter to your patron",[S=>"There is a man who has spoken for you before, and a war in which the stations that matter are being given out by letter. "+(S.rank===3?"A flag officer is thought of for a squadron, not for an action; but the great actions are given to the names that are mentioned.":"A name that is not mentioned is not thought of when the service wants an officer, and the service is wanting officers now.")+" You could write. It is a great deal to ask of him, and he will remember having been asked."],[
+ O("Write, and ask to be put where the service is",{i:-10},"His answer comes within the month, in his own hand. He will mention you to the First Lord, and has done so. For the next two years you are among the names that are thought of.",{do:()=>{S.patronUntil=S.q+8;S.patronN=(S.patronN||0)+1},need:{i:20}}),
+ O("Send a short note, and ask only for what you are owed",{},"It is a short note, and a short answer. The favour you had of him is spent, and your name goes to the First Lord with it. For the next two years you are among the names that are thought of.",{do:()=>{S.favours=Math.max(0,(S.favours||0)-1);S.patronUntil=S.q+8;S.patronN=(S.patronN||0)+1},need:{favours:1}}),
+ O("Do not write",{},"He has done a great deal for you already, and you leave it there.")],{key:"A letter to your patron"});
+function patronScene(){
+ if(!part3()||S.retired||onHalfPay()||S.q>=1815*4+2||patronOn())return null;
+ if((S.patronN||0)>=3||S.q-(S.patronAsk||-99)<12||(S.i||0)<20&&!(S.favours>0))return null;
+ if(Math.random()>=.1)return null;
+ S.patronAsk=S.q;if(S.seen)delete S.seen.patron_letter;return "patron_letter";
 }
 // ---- commander years: a sloop of your own and a name still to be made ----
 const CMD=()=>S.part===3&&S.rank===0;
@@ -10666,7 +10680,7 @@ function side(){
  const who=part3()?styled():(rank==="Midshipman"?"Mr ":rank+" ")+S.name;
  const cell=(n,v,bar,cls)=>`<div${cls?` class="${cls}"`:""}><span>${n}</span><b>${v}</b>${bar===undefined?"":`<i><em style="width:${Math.max(2,Math.min(100,bar))}%"></em></i>`}</div>`;
  const g=(n,k)=>cell(n,wordFor(S[k]),S[k]);
- const flags=[S.flags&&S.flags.dr&&!part2()&&!part3()?"Before the mast":"",S.cond.hurt?"Laid up":"",S.cond.cloud?"Out of favour":"",(S.black||0)>=2?"The Admiralty is displeased":""].filter(Boolean);
+ const flags=[S.flags&&S.flags.dr&&!part2()&&!part3()?"Before the mast":"",S.cond.hurt?"Laid up":"",S.cond.cloud?"Out of favour":"",(typeof patronOn==="function"&&patronOn())?"Spoken for":"",(S.black||0)>=2?"The Admiralty is displeased":""].filter(Boolean);
  const act=(a,long,short,extra)=>`<button class="plain" data-act="${a}"${extra||""} aria-label="${long}"><span class="long">${long}</span><span class="short">${short}</span></button>`;
  $("side").innerHTML=`<div class="log"><div class="name"><b class="${who.length>46?"l3":who.length>34?"l2":who.length>24?"l1":""}">${esc(who)}</b><span>${who.startsWith(rank)||rank==="Midshipman"?"Aged":esc(rank)+", aged"} ${age}</span>${flags.length?`<span class="blow">${flags.join(" · ")}</span>`:""}</div>
  <div class="judged">${flagNow()?g("Tactics","t")+g("Strategy","g"):g("Seamanship","s")+g("Navigation","n")}${g("Command","c")}${g("Reputation","r")}${two?g(part3()&&S.rank===3&&!S.retired?"Captains":"Company","men"):g("Messmates","m")}${g("Home","h")}</div>
@@ -10773,7 +10787,7 @@ function turnView(){
  const sc=T.scenes[S.step-1];
  const body=sc.b.map(par=>{if(typeof par==="function")return `<p>${fill(par(S))}</p>`;const m=par.match(/^\{(anne|verrall|cert)\}$/);return `<p>${m?esc(DYN[m[1]](S)):fill(par)}</p>`}).join("");
  render(`${pic(sc.art||sc.h)||chart(sc.map||T.map,sc.incident)}${kicker}${sc.incident?'<p class="alarm">An incident</p>':""}<h2>${esc(heading(sc))}</h2>${body}${sc.rec?`<p class="rec">From the record: ${esc(sc.rec)}</p>`:""}
- <div class="choices">${sc.o.map((o,k)=>{const short=x=>!sc.incident&&!x.risk&&x.fx.p<0&&S.p<-x.fx.p,poor=short(o)&&!sc.o.every(short);return `<button class="choice" data-act="pick" data-k="${k}" ${poor||unmet(o)?"disabled":""}><span>${fill(o.t)}</span><small>${preview(o)}${poor?' <em>(you cannot afford this)</em>':""}${unmet(o)?' <em>(not yet within your skill)</em>':""}</small></button>${o.risk&&favours()?`<button class="byfav" data-act="fav" data-k="${k}">Call in a favour: make it certain ${favDots(favours())}</button>`:""}`}).join("")}</div>`,(S.entry||0)+1);
+ <div class="choices">${sc.o.map((o,k)=>{const short=x=>!sc.incident&&!x.risk&&x.fx.p<0&&S.p<-x.fx.p,poor=short(o)&&!sc.o.every(short);return `<button class="choice" data-act="pick" data-k="${k}" ${poor||unmet(o)?"disabled":""}><span>${fill(o.t)}</span><small>${preview(o)}${poor?' <em>(you cannot afford this)</em>':""}${unmet(o)?' <em>('+(o.need&&"favours" in o.need?"nobody owes you one":o.need&&"i" in o.need?"you have too little standing":"not yet within your skill")+')</em>':""}</small></button>${o.risk&&favours()?`<button class="byfav" data-act="fav" data-k="${k}">Call in a favour: make it certain ${favDots(favours())}</button>`:""}`}).join("")}</div>`,(S.entry||0)+1);
 }
 const plateOf=(id,alt)=>`<img src="pic-${id}.jpg" alt="${alt}" style="display:block;width:100%;max-width:100%;height:auto;margin:.8rem 0">`;
 // once there is a family old enough to listen, they are shown reading the news at home
