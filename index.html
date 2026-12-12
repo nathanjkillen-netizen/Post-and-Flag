@@ -5818,13 +5818,13 @@ const relScore=id=>{
  if(id==="friend")return S.flags.fr_lost?-8:S.flags.fr_out?-4:Math.max(-10,Math.min(10,S.flags.fr_warm||0));
  return S.reg&&S.reg[id]?S.reg[id].v:0;
 };
-const known=id=>id==="mother"?!(S.seen&&S.seen.f_mother):id==="harriet"?true:id==="friend"?!!S.flags.fr_met:id==="wife"?!!S.flags.married:id==="son"?S.part===3&&!!sonBorn():id==="dau"?S.part===3&&!!dauBorn():!!(S.reg&&S.reg[id]);
+const known=id=>id==="mother"?!(mumGone()):id==="harriet"?true:id==="friend"?!!S.flags.fr_met:id==="wife"?!!S.flags.married:id==="son"?S.part===3&&!!sonBorn():id==="dau"?S.part===3&&!!dauBorn():!!(S.reg&&S.reg[id]);
 // a child is shown with the age they have now
 const kidAge=id=>{const b=id==="son"?sonBorn():id==="dau"?dauBorn():0;if(!b)return "";const a=Math.max(0,yr()-b);return ` <small class="age">${a<1?"an infant":"aged "+a}</small>`};
 peopleView=function(){
  const ids=Object.keys(CAST).filter(known),when=S.part===3?QN[S.q%4]+" "+yr():seasons()[Math.min(S.turn,seasons().length-1)];
  const one=id=>{const g=KIN[id],w=(WORDS[g]||WORDS.other)[band(relScore(id))],why=(S.reg&&S.reg[id]&&S.reg[id].why)||[];
-   return `<div class="holding"><h4>${esc(id==="mother"&&S.seen&&S.seen.f_mother?CAST[id].n().replace("Her Grace, your mother","Her Grace, your late mother").replace("Your mother","Your late mother"):CAST[id].n())}${kidAge(id)}</h4><p>${esc(id==="mother"&&S.seen&&S.seen.f_mother?"She died at Alverstoke. Harriet kept her letters.":CAST[id].d)} <em>${w[0].toUpperCase()+w.slice(1)}.</em></p>${why.length?`<p class="why">${why.map(esc).join("<br>")}</p>`:""}</div>`};
+   return `<div class="holding"><h4>${esc(id==="mother"&&mumGone()?CAST[id].n().replace("Her Grace, your mother","Her Grace, your late mother").replace("Your mother","Your late mother"):CAST[id].n())}${kidAge(id)}</h4><p>${esc(id==="mother"&&mumGone()?"She died at Alverstoke. Harriet kept her letters.":CAST[id].d)} <em>${w[0].toUpperCase()+w.slice(1)}.</em></p>${why.length?`<p class="why">${why.map(esc).join("<br>")}</p>`:""}</div>`};
  render(`<!--doc:letters--><p class="kicker">${when}</p><h2>Your people</h2>${typeof creedView==="function"?creedView():""}${ids.length?GROUPS.map(g=>{const l=ids.filter(id=>KIN[id]===g);return l.length?`<h3>${g}</h3>`+l.map(one).join(""):""}).join(""):"<p>Nobody as yet has cause to think much about you.</p>"}
  <div class="row"><button data-act="acc" data-k="closebook">Back to your duty</button></div>`);
 };
@@ -5949,6 +5949,7 @@ function lastLines(){
    .filter(id=>!(id==="son"&&S.flags.son_lost))
    .map(id=>plain(LAST[id][relScore(id)>0?0:1]).trim()).filter(Boolean).map(t=>/[.?!]$/.test(t)?t:t+".");
 }
+const mumGone=()=>!!(S&&((S.seen&&S.seen.f_mother)||(S.flags&&S.flags.mum_dead)));
 
 // What you believe and whose side you are on: neither is chosen from a list. Both come of what you do.
 // e: serious religion. c: church and custom. s: a doubting mind. g: the King's government. w: reform and the opposition.
@@ -7074,7 +7075,7 @@ function homeAct(k){
 }
 // the house on the harbour plan: it is drawn small, in the same ink, and it grows as you build
 // once the old lady is dead, nobody is said to be sleeping in her bed
-const momFix=s=>!(S&&S.seen&&S.seen.f_mother)?s:s.replace("Your mother and Harriet may stay as long as they like, and will.","Harriet may stay as long as she likes, and will.").replace("Your mother is the first to occupy it, and has brought her own pillows.","Harriet is the first to occupy it, and has brought her own pillows.");
+const momFix=s=>!mumGone()?s:s.replace("Your mother and Harriet may stay as long as they like, and will.","Harriet may stay as long as she likes, and will.").replace("Your mother is the first to occupy it, and has brought her own pillows.","Harriet is the first to occupy it, and has brought her own pillows.");
 function houseArt(h){
  const v=h.lvl,I="#4a3a28";
  const R=(x,y,w,hh,f,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${f}" stroke="${I}" stroke-width="${s||.7}"/>`;
@@ -7592,7 +7593,7 @@ function placeBody(id){
   if(id==="road")tools=`<button class="small" data-act="acc" data-k="open">London, the funds and ventures</button>`;
   if(PROPS[id]){const m=HMSG;HMSG="";const pb=(k,t,ok)=>`<button class="small" data-act="pacc" data-k="${k}" ${ok?"":"disabled"}>${t}</button>`;
    h=(m?`<p class="rec">${esc(m)}</p>`:"")+(acc().prop[id]?holdBlock(id,pb):marketBlock(id,pb))}
- }else if(id==="home")h+=`<p class="sub">${S.seen&&S.seen.f_mother?"Harriet is at Alverstoke.":"Your mother and Harriet are at Alverstoke."}</p>`;
+ }else if(id==="home")h+=`<p class="sub">${mumGone()?"Harriet is at Alverstoke.":"Your mother and Harriet are at Alverstoke."}</p>`;
  return (h||tools?"":"<p>Nothing to be done here this quarter.</p>")+h+(tools?`<div class="row">${tools}</div>`:"");
 }
 // the price of a thing is always known
@@ -7758,7 +7759,7 @@ function overView(){
  const early=Math.min(60,Math.round(((S.d||0)+S.i/2+S.r/4)/12+(S.s+S.n+S.c+S.r)/20+(S.honour||0)*5+(S.bath?4:0)));
  // a career already made in command is not scored as a failure: death costs a tenth of it, a dismissal a quarter
  const score=S.part===3&&(S.over==="dead"||S.over==="dismissed")?Math.max(early,Math.round(careerScore()*(S.over==="dead"?.9:.75))):early;
- const family=S.flags.married?wifeName()+" has the letter by her a long while before she opens it.":(S.seen&&S.seen.f_mother?"Harriet":"Your mother")+" has the letter by heart.";
+ const family=S.flags.married?wifeName()+" has the letter by her a long while before she opens it.":(mumGone()?"Harriet":"Your mother")+" has the letter by heart.";
  navyMark();if(S.diff==="hard"&&S.over==="dead"){S.deadSealed=1;try{localStorage.removeItem(KEY)}catch(e){}}
  render(`<!--doc:memoir-->${pic(S.over==="passed_over"?"Passed over":S.over==="yellowed"?"Yellow admiral":"Paid off")}<p class="kicker">The end of your service</p><h2>${esc(e.h)}</h2>${e.p.map(t=>`<p>${esc(t)}</p>`).join("")}<p>${esc(S.over==="dead"?family:"You went to sea with a guinea and a half, and you have "+money(S.p)+" to show for it.")}</p>
  <p class="score">Your record: <strong>${score}</strong> out of 100.</p>${S.diff==="hard"&&S.over==="dead"?"<p>This was a hard career, and it ends here. It cannot be resumed, though the Navy List will keep his name.</p>":""}${keepRow(S.listId)}${feedbackBox()}<div class="row"><button class="plain" data-act="navy" data-k="list">The Navy List</button><button class="plain" data-act="title">Begin again</button></div>${about()}`);
@@ -8054,7 +8055,7 @@ function deedList(key){return (TIMES[key]||[]).map((e,i)=>{const a=Array.isArray
 // nothing twice until everything that fits has been used once; what fits your life closely is likelier
 function drawDeed(key){
  // once your mother is gone, nothing speaks of her as living
- const gone=!!(S.seen&&S.seen.f_mother),fit=deedList(key).filter(d=>(!d.when||d.when())&&!(gone&&/your mother/i.test(d.text)));
+ const gone=mumGone(),fit=deedList(key).filter(d=>(!d.when||d.when())&&!(gone&&/your mother/i.test(d.text)));
  if(!fit.length)return null;
  S.used=S.used||{};
  let fresh_=fit.filter(d=>!(d.id in S.used));
