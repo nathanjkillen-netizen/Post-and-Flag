@@ -3091,7 +3091,7 @@ pk("v_deserter",[0,1,2],"A deserter",["A man who ran two years ago is recognised
 pk("v_chart",[0,1],"An unmarked rock",["You touch, lightly, on something which no chart admits to."],
 [O("Survey it properly",{n:8,r:5,h:-3},"Three days in the boats. The Hydrographer names it, unflatteringly, after your ship."),
  O("Note it in the log and sail on",{n:2},"It will be found again."),
- O("Name it for your wife or your mother",{h:8,n:4},"She is told, and is not certain it is a compliment to be called a hazard.")]);
+ O("Name it for someone at home",{h:8,n:4},"She is told, and is not certain it is a compliment to be called a hazard.")]);
 pk("v_ransom",[0,1,2],"Pressed Americans",["A boat brings a consul’s clerk with papers for three of your best topmen, who are, he says, citizens of the United States."],
 [O("Discharge them",{r:5,men:3,s:-4},"They go over the side with their bags and never look back."),
  O("Question the papers",{i:3,r:-4,men:-4},"The papers are questioned until you sail."),
@@ -3157,7 +3157,7 @@ pk("v_goatshare",[0,1,2,3],"The ship’s dog",["Bosun, a dog of no pedigree who 
  O("Have the dog put ashore",{men:-11,i:2},"A boat’s crew somehow brings him back under a tarpaulin within the hour."),
  O("Offer the commodore the gunroom’s dinner",{men:-3,i:4},"The gunroom dines on cheese and thinks about it.")]);
 pk("v_bankrupt",[1,2,3],"A note falls due",["A cousin whose bill you endorsed has vanished. The holder is at your door."],
-[O("Pay it all",{r:5,h:-5,p:-4000},"Your wife, or your mother, reads the receipt twice."),
+[O("Pay it all",{r:5,h:-5,p:-4000},S=>(S.flags.married?wifeName():mumGone()?"Harriet":"Your mother")+" reads the receipt twice."),
  O("Compound for half",{r:-3,p:-2000},"The holder takes it, with remarks."),
  O("Dispute your signature’s meaning at law",{p:-900,r:-7,h:-3},"The case outlasts the holder’s patience and nearly yours.")]);
 pk("v_election",[1,2,3],"The Portsmouth election",["A party offers to put you up for the borough. It will cost money, and the Admiralty has its own candidate."],
