@@ -7221,7 +7221,7 @@ function advance3(){
  S.step=0;S.since++;S.turn++;S.q++;
  // the admiral's term ends when his story is told
  const retScene=!!(S.cur&&EVENT[S.cur]&&EVENT[S.cur].retire),stayed=retScene&&!!S.stay;if(retScene)S.stay=0;
- if(S.rank===3&&((retScene&&!stayed)||S.q>1845*4)){if(retireYears())return;S.done3={q:S.q};S.cur=null;return}
+ if(S.rank===3&&((retScene&&!stayed)||S.q>1837*4)){if(retireYears())return;S.done3={q:S.q};S.cur=null;return}
  // after the wars the quiet years pass quickly
  if(S.rank<3&&S.q>1816*4+2&&S.q<S.flagQ){
    if(S.rank===0){S.rank=1;S.letter={k:"post",ship:SHIPS[1],date:String(yr())};S.postQ=S.q;S.postDeeds=S.deeds||0;S.lateY=lv().peril?1:0;S.flagQ=1821*4+2}
@@ -7270,7 +7270,7 @@ function ending3(){
  // flag officers rise by seniority for as long as they live
  const rich=Math.floor(netWorth()/20),h=S.honour||0,kid=[];
  const title=styled();
- const later=Math.max(1846,Math.floor((S.flagQ||S.q)/4)+23);
+ const later=Math.max(1838,Math.floor((S.flagQ||S.q)/4)+23);
  const house=S.flags.estate?"The house near Titchfield has your portrait on the stairs, which you think flattering and your family does not.":rich>=500?"You take a good house at Alverstoke, within sight of the Spithead you first saw at twelve.":"You live modestly at Alverstoke on your half pay, within sight of Spithead.";
  const family=S.flags.married?(S.h>=60?"Your wife says that after all these years she is still not used to having you at breakfast, and hopes she never will be.":"Your wife and you are learning one another again, which takes patience on both sides."):"Harriet’s grandchildren come to be told about pirates.";
  if(sonBorn())kid.push(sonFate());
