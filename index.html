@@ -6887,7 +6887,7 @@ function affairsView(msg){
  const strip=s=>s.replace(/^<h3>[^<]*<\/h3>/,"");
  render(`<!--doc:ledger--><p class="kicker">${QN[S.q%4]} ${yr()}</p><h2>Your affairs</h2>${msg?`<p class="rec">${esc(msg)}</p>`:""}
  <table class="acc"><tr><td>Purse</td><td>${money(S.p)}</td></tr>
- <tr><td>Pay, a quarter</td><td>+${money(pay)}</td></tr><tr><td>Your household, a quarter</td><td>−${money(hh)}</td></tr>${tx?`<tr><td>Income tax, a tenth, a quarter</td><td>−${money(tx)}</td></tr>`:""}
+ <tr><td>Pay, a quarter</td><td>+${money(pay)}</td></tr><tr><td>${titleQ()?"Your household and your title, a quarter":"Your household, a quarter"}</td><td>−${money(hh)}</td></tr>${tx?`<tr><td>Income tax, a tenth, a quarter</td><td>−${money(tx)}</td></tr>`:""}
  <tr><td>Property and funds, a quarter, after tax</td><td>+${money(propQ)}</td></tr>${shipQ?`<tr><td>Your ship, beyond her allowance</td><td>−${money(shipQ)}</td></tr>`:""}
  <tr class="sum"><td>Net each quarter</td><td>${net<0?"−":"+"}${money(Math.abs(net))}</td></tr><tr><td>Worth, all told</td><td>${money(netWorth())}</td></tr></table>
  <div class="row"><button data-act="acc" data-k="closebook">Back to your duty</button></div>
@@ -6960,7 +6960,9 @@ const homeLvl=()=>HOMES[home().lvl];
 const hasX=id=>home().extras.includes(id);
 const homeCostPounds=()=>{const h=home(),H=HOMES[h.lvl];return H.house+H.tbl*HTABLES[h.table][2]*tblMult()+HSTAFF[h.staff][2]};
 const homeCost=()=>Math.round(L(homeCostPounds())*(S.diff==="easy"?.9:1));
-const householdQ=()=>part3()?Math.round((L(HFIXED[Math.max(0,Math.min(3,S.rank||0))])+L(homeCostPounds()))*(S.flags&&S.flags.married?1.5:1)*(S.diff==="easy"?.9:1)):homeCost();
+// a peerage is paid for: servants, a house in town, the Lords, and the way a family of that rank is expected to live
+const titleQ=()=>part3()?[0,0,900,1600,2600,3800,5200][Math.min(6,S.honour||0)]*(S.diff==="easy"?.8:1):0;
+const householdQ=()=>part3()?Math.round((L(HFIXED[Math.max(0,Math.min(3,S.rank||0))])+L(homeCostPounds()))*(S.flags&&S.flags.married?1.5:1)*(S.diff==="easy"?.9:1)+titleQ()):homeCost();
 const PAY2=290; // a lieutenant's pay and allowances, a turn, before the house is paid for
 const repairCost=()=>Math.max(2,Math.round(homeLvl().val*.05));
 const nextLevel=()=>{const h=home(),n=h.lvl+1;if(n>=HOMES.length)return null;const need=n===1?true:n===2?part3():n===3?part3()&&S.rank>=1:part3()&&S.rank>=2;return {n,H:HOMES[n],ok:need}};
