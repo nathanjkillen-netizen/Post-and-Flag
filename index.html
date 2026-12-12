@@ -7233,6 +7233,9 @@ function dauFate(){
  if(f.dau_single||f.dau_comp)return n+" lives as she chooses, on her own account."+work;
  return n+" visits, and is allowed to touch the sword.";
 }
+// the record of a career in command, out of 100: what you rose to, were worth and were known for
+function careerScore(){const rich=Math.floor(netWorth()/20),h=S.honour||0;
+ return Math.min(100,Math.round(Math.min(32,worth()/22)+((flagNow()?S.t+S.g:S.s+S.n)+S.c+S.r)/22+(S.h+S.men)/11+Math.min(10,rich/250)+h*5+(S.bath?4:0)+Math.min(6,renown()/6)+6))}
 function ending3(){
  flagTick();
  // flag officers rise by seniority for as long as they live
@@ -7251,7 +7254,7 @@ function ending3(){
  const heir=h>=1?(sonBorn()&&!S.flags.son_lost?"Edward will be "+(h===1?"Sir Edward":(h===4?"Earl "+surname():h===3?"Viscount "+vTitle():"Lord "+surname()))+" after you.":h>=2?"With no son the title will die with you, which troubles you less than you expected.":"With no son the baronetcy will die with you."):"";
  const worn=[S.bath?"the "+(S.bath==="KB"?"red riband of the Bath":S.bath==="KCB"?"star of a Knight Commander of the Bath":"Grand Cross of the Bath"):"",S.medals?(S.medals===1?"a gold medal":S.medals+" gold medals"):"",S.sword?"a Patriotic Fund sword":""].filter(Boolean);
  const follow=S.men>=60||S.m>=60?"On the anniversary of your action, old hands you have not seen in years arrive at the door, expecting beer and getting it.":"A few old shipmates write at Christmas.";
- const score=Math.min(100,Math.round(Math.min(32,worth()/22)+((flagNow()?S.t+S.g:S.s+S.n)+S.c+S.r)/22+(S.h+S.men)/11+Math.min(10,rich/250)+h*5+(S.bath?4:0)+Math.min(6,renown()/6)+6));
+ const score=careerScore();
  navyMark();
  render(`<!--doc:memoir-->${pic("Wall of honours")}<p class="kicker">${yr()}</p><h2>${esc(title)}</h2>${h>=2?`<p class="kicker">${esc(peerage())}</p>`:""}<p>You went to sea with a guinea and a half. You come ashore for the last time with your flag${S.flagDeed?", a victory of your own":""} and ${money(S.p)} to your name. ${S.full?"You haul down your flag "+(S.flagStep>=9?"as Admiral of the Fleet.":"an "+flagName()+"."):"You are "+(S.flagStep!==undefined?flagName():"on the list")+", and by seniority alone will be a full admiral in "+later+", if you take care of yourself."}</p>
  ${careerFigures()}
@@ -7737,7 +7740,9 @@ const ENDS={
 };
 function overView(){
  const e=ENDS[S.over],where=S.part===3?"Commander or captain":S.part===2?"Lieutenant":"Midshipman";
- const score=Math.min(60,Math.round(((S.d||0)+S.i/2+S.r/4)/12+(S.s+S.n+S.c+S.r)/20+(S.honour||0)*5+(S.bath?4:0)));
+ const early=Math.min(60,Math.round(((S.d||0)+S.i/2+S.r/4)/12+(S.s+S.n+S.c+S.r)/20+(S.honour||0)*5+(S.bath?4:0)));
+ // a career already made in command is not scored as a failure: death costs a tenth of it, a dismissal a quarter
+ const score=S.part===3&&(S.over==="dead"||S.over==="dismissed")?Math.max(early,Math.round(careerScore()*(S.over==="dead"?.9:.75))):early;
  const family=S.flags.married?wifeName()+" has the letter by her a long while before she opens it.":(S.seen&&S.seen.f_mother?"Harriet":"Your mother")+" has the letter by heart.";
  navyMark();if(S.diff==="hard"&&S.over==="dead"){S.deadSealed=1;try{localStorage.removeItem(KEY)}catch(e){}}
  render(`<!--doc:memoir-->${pic(S.over==="passed_over"?"Passed over":S.over==="yellowed"?"Yellow admiral":"Paid off")}<p class="kicker">The end of your service</p><h2>${esc(e.h)}</h2>${e.p.map(t=>`<p>${esc(t)}</p>`).join("")}<p>${esc(S.over==="dead"?family:"You went to sea with a guinea and a half, and you have "+money(S.p)+" to show for it.")}</p>
