@@ -3030,7 +3030,7 @@ fk("f_marry",S=>!S.flags.married&&!S.flags.seeking&&S.rank>=1,"A wife",S=>LATEWI
 fk("f_house",S=>S.p>=14000,"A house in the country","A house is for sale near Titchfield: brick, nine windows to the front, an orchard and a view of the sea if one stands on a chair.",[
  O("Buy it",{h:18,r:5,p:-12000},"You hang your sword in the hall and cannot find the cellar key.",{flag:"estate"}),
  O("Leave the money in the funds",{p:3000,h:-4},"It earns. Your family looks at the orchard over the wall.")],{map:"portsmouth"});
-fk("f_mother",S=>S.q>=1800*4,"Alverstoke","Your mother is failing. She asks for you, and then says you are not to be troubled.",[
+fk("f_mother",S=>S.q>=1800*4&&!S.flags.mum_dead,"Alverstoke","Your mother is failing. She asks for you, and then says you are not to be troubled.",[
  O("Go to her",{h:12,d:-4},"You are with her at the end. She asks whether you are eating."),
  O("Write every week",{h:-5,d:3},"Harriet reads them to her. The last one arrives a day late.")],{map:"portsmouth"});
 fk("f_harriet",S=>S.q>=1798*4,"Harriet",S=>S.flags.har_school?"Harriet’s school is in debt through no great fault of her own.":S.flags.har_wed_ned?"Ned Lisle, who is married to your sister, is in debt through no great fault of his own.":S.flags.har_tuff?"Mr Tuffnell, who is married to your sister, is in debt through no great fault of his own.":"Harriet is in debt through no great fault of her own.",[
@@ -7169,7 +7169,7 @@ function chooseScene0(){
  const rival=()=>{const k=rivalKey();if(k&&!done(k)&&can(k)){S.rivQ=S.q;return k}return null};
  const story=()=>{const rv=rival();if(rv)return rv;const l=Object.keys(STARTERS).filter(k=>!done(k)&&opted(k,.65)&&STARTERS[k]()&&can(k));return l.length&&Math.random()<.75?l[Math.floor(Math.random()*l.length)]:null};
  const match=seekScene();if(match&&S.rank===3)return match;
- if(S.rank===3)return flagScene();
+ if(S.rank===3){const fs=flagScene();if(fs)return fs}
  const d=dated(q);if(d)return d;
  const cm=commScene();if(cm)return cm;
  if(match)return match;
