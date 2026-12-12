@@ -447,6 +447,8 @@ body{overflow-x:clip}
  table.acc td+td{text-align:right;border-left:0!important}
 }
 
+.presswhy{font-style:italic;font-size:.85em;opacity:.75;margin:.3rem 0 0}
+
 </style><script>if(/\.netlify\.app$/.test(location.hostname))document.documentElement.className+=" nl"</script></head><body><div class="wrap"><header><h1>Post and Flag<small>A sea officer’s life, entry by entry</small></h1><div id="chart"></div></header>
 <div class="grid" id="grid"><main id="main"></main><aside id="side"></aside></div></div>
 <script>
@@ -6727,7 +6729,8 @@ for(const k of ["candles","cordage","beef","figurehead","attendant","gunner","sl
 // a thing that must be won, whatever it costs: it wins the encounter, and the people and the ship pay for it
 const navalRisk=o=>S.part===3&&!!S.ship&&S.cur!=="o3_mutinous"&&(!!shipKind()||!!(o&&o.deed));
 const pressBar=()=>!S.ship?"nothing to press":S.men<40?"your people will not follow you in it":S.ship.hull<35?"she will not stand it":"";
-const pressButton=k=>{const b=pressBar();return `<button class="byfav byfav-press" data-act="press" data-k="${k}"${b?" disabled":""}>Press it home, whatever it costs: make it certain <small>${b?"("+b+")":"(men and hull)"}</small></button>`};
+const pressButton=k=>`<button class="byfav byfav-press" data-act="press" data-k="${k}"${pressBar()?" disabled":""}>Press it home, whatever it costs: make it certain</button>`;
+const pressNote=sc=>{if(!sc.o.some(o=>o.risk&&navalRisk(o)))return "";const b=pressBar();return `<p class="presswhy">${b?"Press it home? "+b.charAt(0).toUpperCase()+b.slice(1)+".":"To press it home would cost you people and the ship."}</p>`};
 // Your affairs. Prices are in pounds; the purse is kept in shillings.
 const L=x=>x*20;
 const PROPS={
@@ -10792,7 +10795,7 @@ function turnView(){
  const sc=T.scenes[S.step-1];
  const body=sc.b.map(par=>{if(typeof par==="function")return `<p>${fill(par(S))}</p>`;const m=par.match(/^\{(anne|verrall|cert)\}$/);return `<p>${m?esc(DYN[m[1]](S)):fill(par)}</p>`}).join("");
  render(`${pic(sc.art||sc.h)||chart(sc.map||T.map,sc.incident)}${kicker}${sc.incident?'<p class="alarm">An incident</p>':""}<h2>${esc(heading(sc))}</h2>${body}${sc.rec?`<p class="rec">From the record: ${esc(sc.rec)}</p>`:""}
- <div class="choices">${sc.o.map((o,k)=>{const short=x=>!sc.incident&&!x.risk&&x.fx.p<0&&S.p<-x.fx.p,poor=short(o)&&!sc.o.every(short);return `<button class="choice" data-act="pick" data-k="${k}" ${poor||unmet(o)?"disabled":""}><span>${fill(o.t)}</span><small>${preview(o)}${poor?' <em>(you cannot afford this)</em>':""}${unmet(o)?' <em>('+(o.need&&"favours" in o.need?"nobody owes you one":o.need&&"i" in o.need?"you have too little standing":"not yet within your skill")+')</em>':""}</small></button>${o.risk&&navalRisk(o)?pressButton(k):o.risk&&favours()?`<button class="byfav" data-act="fav" data-k="${k}">Call in a favour: make it certain ${favDots(favours())}</button>`:""}`}).join("")}</div>`,(S.entry||0)+1);
+ <div class="choices">${sc.o.map((o,k)=>{const short=x=>!sc.incident&&!x.risk&&x.fx.p<0&&S.p<-x.fx.p,poor=short(o)&&!sc.o.every(short);return `<button class="choice" data-act="pick" data-k="${k}" ${poor||unmet(o)?"disabled":""}><span>${fill(o.t)}</span><small>${preview(o)}${poor?' <em>(you cannot afford this)</em>':""}${unmet(o)?' <em>('+(o.need&&"favours" in o.need?"nobody owes you one":o.need&&"i" in o.need?"you have too little standing":"not yet within your skill")+')</em>':""}</small></button>${o.risk&&navalRisk(o)?pressButton(k):o.risk&&favours()?`<button class="byfav" data-act="fav" data-k="${k}">Call in a favour: make it certain ${favDots(favours())}</button>`:""}`}).join("")}${pressNote(sc)}</div>`,(S.entry||0)+1);
 }
 const plateOf=(id,alt)=>`<img src="pic-${id}.jpg" alt="${alt}" style="display:block;width:100%;max-width:100%;height:auto;margin:.8rem 0">`;
 // once there is a family old enough to listen, they are shown reading the news at home
