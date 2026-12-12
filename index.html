@@ -5818,7 +5818,7 @@ const relScore=id=>{
  if(id==="friend")return S.flags.fr_lost?-8:S.flags.fr_out?-4:Math.max(-10,Math.min(10,S.flags.fr_warm||0));
  return S.reg&&S.reg[id]?S.reg[id].v:0;
 };
-const known=id=>id==="mother"||id==="harriet"?true:id==="friend"?!!S.flags.fr_met:id==="wife"?!!S.flags.married:id==="son"?S.part===3&&!!sonBorn():id==="dau"?S.part===3&&!!dauBorn():!!(S.reg&&S.reg[id]);
+const known=id=>id==="mother"?!(S.seen&&S.seen.f_mother):id==="harriet"?true:id==="friend"?!!S.flags.fr_met:id==="wife"?!!S.flags.married:id==="son"?S.part===3&&!!sonBorn():id==="dau"?S.part===3&&!!dauBorn():!!(S.reg&&S.reg[id]);
 // a child is shown with the age they have now
 const kidAge=id=>{const b=id==="son"?sonBorn():id==="dau"?dauBorn():0;if(!b)return "";const a=Math.max(0,yr()-b);return ` <small class="age">${a<1?"an infant":"aged "+a}</small>`};
 peopleView=function(){
