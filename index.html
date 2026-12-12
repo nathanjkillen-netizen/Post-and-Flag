@@ -429,7 +429,7 @@ body{overflow-x:clip}
 .hscene g *{vector-effect:non-scaling-stroke;stroke-width:1.3px}.hscene{max-height:300px}
 
 /* Netlify free-plan badge: leave room beneath the bottom bar */
-@media (max-width:700px){#sndbtn{bottom:154px!important}html.nl #side{padding-bottom:72px}html.nl body{padding-bottom:218px}html.nl #sndbtn{bottom:226px!important}}
+@media (max-width:700px){html.nl #side{padding-bottom:58px}html.nl body{padding-bottom:204px}}
 
 </style><script>if(/\.netlify\.app$/.test(location.hostname))document.documentElement.className+=" nl"</script></head><body><div class="wrap"><header><h1>Post and Flag<small>A sea officer’s life, entry by entry</small></h1><div id="chart"></div></header>
 <div class="grid" id="grid"><main id="main"></main><aside id="side"></aside></div></div>
@@ -10315,11 +10315,9 @@ function soundCue(html){if(!SND.on)return;
  else if(/muster|drill|march|review/i.test(h))setTimeout(()=>sfx("drum"),300);
  seaLevel()}
 {const was=render;render=function(h,e){was(h,e);try{soundCue(h)}catch(x){}}}
-function soundButton(){if(!SOUND_READY)return;let b=document.getElementById("sndbtn");if(!b){b=document.createElement("button");b.id="sndbtn";b.type="button";
- b.style.cssText="position:fixed;right:10px;bottom:10px;z-index:50;font:13px Georgia,serif;color:#2a1f14;background:#efe3c2;border:1px solid #8d7650;border-radius:2px;padding:5px 10px;cursor:pointer;opacity:.85";
- b.addEventListener("click",()=>{SND.on=!SND.on;try{localStorage.setItem("pf_sound",SND.on?"1":"0")}catch(e){}
-  if(SND.on){if(SYNTH){const c=sndCtx();if(c){if(c.state==="suspended")c.resume();seaStart();seaLevel()}}sfx("bell",1)}else seaLevel();soundButton()});document.body.appendChild(b)}
- b.textContent=SND.on?"Sound on":"Sound off";b.setAttribute("aria-pressed",SND.on?"true":"false");b.title="A ship\u2019s bell at the change of the watch"}
+function soundButton(){const o=document.getElementById("sndbtn");if(o)o.remove()}
+function soundToggle(){if(!SOUND_READY)return;SND.on=!SND.on;try{localStorage.setItem("pf_sound",SND.on?"1":"0")}catch(e){}
+ if(SND.on){if(SYNTH){const c=sndCtx();if(c){if(c.state==="suspended")c.resume();seaStart();seaLevel()}}sfx("bell",1)}else seaLevel()}
 document.addEventListener("click",e=>{if(!SOUND_READY||!SND.on||!SYNTH)return;if(!SND.ctx){const c=sndCtx();if(c){seaStart();seaLevel()}}else if(SND.ctx.state==="suspended")SND.ctx.resume();
  if(e.target.closest&&e.target.closest("button.choice,button[data-act='opt'],button[data-act='choice']"))sfx("pen")},true);
 window.addEventListener("load",soundButton);
@@ -10729,7 +10727,7 @@ function ending(){
  <div class="row"><button data-act="part2">Go on to the lieutenant years</button><button class="plain" data-act="copy">Copy code</button><button class="plain" data-act="title">Start again</button></div><p id="msg" role="status"></p>${about()}`);
 }
 function menu(){
- render(`<!--doc:record--><h2>Menu</h2><div class="row"><button data-act="resume">Back to the game</button>${mayShow()?`<button class="plain" data-act="show">${SHOW?"Hide":"Show"} likely effects</button>`:""}<button class="plain" data-act="guide">A short guide</button><button class="plain" data-act="title">Return to the start</button></div>
+ render(`<!--doc:record--><h2>Menu</h2><div class="row"><button data-act="resume">Back to the game</button>${mayShow()?`<button class="plain" data-act="show">${SHOW?"Hide":"Show"} likely effects</button>`:""}${typeof SOUND_READY!=="undefined"&&SOUND_READY?`<button class="plain" data-act="sound" aria-pressed="${SND.on?"true":"false"}">Sound: ${SND.on?"on":"off"}</button>`:""}<button class="plain" data-act="guide">A short guide</button><button class="plain" data-act="title">Return to the start</button></div>
  <h3>Your save</h3><p>The game saves itself in this browser. A code lets you move it elsewhere.</p><textarea id="codeout" rows="4" readonly aria-label="Save code">${code()}</textarea>
  <div><button class="plain" data-act="copy">Copy code</button></div><p id="msg" role="status"></p>${about()}`);
 }
@@ -10738,6 +10736,7 @@ document.addEventListener("click",e=>{
  if(a==="home"){if(!(part2()||part3())||S.done3)return turnView();return homeAct(b.dataset.k)}
  if(a==="acc"){if(!part3()||S.done3)return turnView();return accAct(b.dataset.k)}
  if(a==="people")return peopleView();
+ if(a==="sound"){soundToggle();return menu()}
  if(a==="guide")return guideView();
  if(a==="navy")return navyAct(b.dataset.k);
  if(a==="memoir")return memoirAct(b.dataset.k);
