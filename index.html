@@ -6730,7 +6730,20 @@ for(const k of ["candles","cordage","beef","figurehead","attendant","gunner","sl
 const navalRisk=o=>S.part===3&&!!S.ship&&S.cur!=="o3_mutinous"&&(!!shipKind()||!!(o&&o.deed));
 const pressBar=()=>!S.ship?"nothing to press":S.men<40?"your people will not follow you in it":S.ship.hull<35?"she will not stand it":"";
 const pressButton=k=>`<button class="byfav byfav-press" data-act="press" data-k="${k}"${pressBar()?" disabled":""}>Press it home, whatever it costs: make it certain</button>`;
-const pressNote=sc=>{if(!sc.o.some(o=>o.risk&&navalRisk(o)))return "";const b=pressBar();return `<p class="presswhy">${b?"Press it home? "+b.charAt(0).toUpperCase()+b.slice(1)+".":"To press it home would cost you people and the ship."}</p>`};
+const pressNote=sc=>{if(!sc.o.some(o=>o.risk&&navalRisk(o)))return "";const b=pressBar();return `<p class="presswhy">${(b?"Press it home? "+b.charAt(0).toUpperCase()+b.slice(1)+".":"To press it home would cost you people and the ship.")+lossWarn()}</p>`};
+
+// a failed action with the ship in a poor way can lose her, or give her to the enemy
+function lossRoll(went){
+ if(went||S.part!==3||!S.ship||S.rank>=3)return "";
+ const k=shipKind(),h=S.ship.hull,m=S.diff==="easy"?.5:S.diff==="hard"?1.3:1;
+ if(k==="weather")return Math.random()<(h<20?.35:h<30?.22:h<40?.08:0)*m?"wreck":"";
+ if(k==="fight"){
+  if(Math.random()<(h<20?.3:h<30?.18:h<40?.06:0)*m)return "sunk";
+  if(S.rank<=1&&S.men<40&&Math.random()<(S.men<25?.3:.15)*m)return "taken";
+ }
+ return "";
+}
+const lossWarn=()=>{if(!S.ship||S.rank>=3)return "";const k=shipKind();return (k==="weather"&&S.ship.hull<40)||(k==="fight"&&(S.ship.hull<40||(S.rank<=1&&S.men<40)))?" She is not in a state to take a bad result.":""};
 // Your affairs. Prices are in pounds; the purse is kept in shillings.
 const L=x=>x*20;
 const PROPS={
@@ -7105,6 +7118,7 @@ function chooseScene0(){
  if((S.rank===1||S.rank===2)&&q>=S.flagQ){
   S.since=0;return tell("flag")}
  if(S.rank===1&&!broad()&&((S.since>=14&&gain>=60)||S.since>=28)){S.since=0;return tell("line")}
+ {const ls=lossScene();if(ls)return ls}
  {const pl=patronScene();if(pl)return pl}
  {const op=oppScene3();if(op)return op}
  const child=()=>Object.keys(KIDS).find(k=>!done(k)&&KIDS[k]()&&can(k));
@@ -9310,7 +9324,7 @@ function hpTick(){
   if(Math.random()<p){S.hp=1;S.hpQ=S.q;const bad=S.ship?S.ship.bad:0;S.ship=null;S.shipBad=bad;goTo("H",S.q+3);
    S.hpScene="hp_off";S.hpPeace=peace?1:0;return ""}
  }else{
-  if(inDebtBar())return "";
+  if(inDebtBar()||S.q<(S.hpHold||0))return "";
   const p=peace?.1+i*.2:.3+i*.35;
   if(Math.random()<p){S.hp=0;S.hpEnd=S.q;S.commission=(S.commission||0)+1;newBerth();S.ship=newShip();S.ship.bad=S.shipBad||0;S.ship.audit=1;S.loc={at:"C",until:S.q+3};S.hpScene="hp_on";return ""}
  }
@@ -9576,6 +9590,29 @@ function patronScene(){
  if((S.patronN||0)>=3||S.q-(S.patronAsk||-99)<12||(S.i||0)<20&&!(S.favours>0))return null;
  if(Math.random()>=.1)return null;
  S.patronAsk=S.q;if(S.seen)delete S.seen.patron_letter;return "patron_letter";
+}
+
+// ===== losing the ship, and being taken =====
+const sevOf=()=>typeof sev==="function"?sev():.7;
+const toHalfPay=(hold)=>{S.hp=1;S.hpQ=S.q;S.shipBad=0;S.ship=null;S.men=Math.round(S.men*.6);S.hpHold=S.q+hold;S.hpPeace=0;if(typeof goTo==="function")goTo("H",S.q+3)};
+const shedD=f=>{S.d=Math.round((S.d||0)*(1-f*sevOf()))};
+const lossOK=()=>{shedD(S.lossKind==="sunk"?.1:.2);S.lost=(S.lost||0)+1;toHalfPay(3);S.note="You are honourably acquitted, as is the custom. There is no ship for you yet."};
+const lossBad=()=>{shedD(S.lossKind==="sunk"?.25:.35);S.lost=(S.lost||0)+1;toHalfPay(6);S.note="You are acquitted, with a caution. There is no ship for you for some time."};
+EVENT.ship_lost=sc("The loss of the ship",[S=>S.lossKind==="sunk"?"She went down by the head in the dog watches, with her colours still flying, and the boats pulled hard to be clear of the suck of it. Most of your people were got off, some by the enemy’s boats and some by your own. You were the last over her side.":"She struck in the dark and lay over, and by the forenoon there was nothing of her above water but the mastheads. You were the last off her. Most of your people are alive, which the master says is more than he had looked for.",
+ "The Admiralty orders the usual court martial, as it does for every captain who loses a ship. For most it is a formality, and the sea officers who sit on it have all been in some such place themselves."],[
+ G("Put the facts as plainly as you can",K("c",.75,[{r:4},"The court finds that she was lost in spite of every exertion, and acquits you honourably. The president returns your sword.",null,lossOK],[{r:-8,i:-6},"The court acquits you, but the president remarks that zeal is no substitute for judgment, and he does not return your sword at once.",null,lossBad])),
+ G("Let the master’s log speak for you",K("n",.7,[{r:3},"The log is open at every watch and says what you say. The court acquits you honourably.",null,lossOK],[{r:-8,i:-6},"The log has gaps where the pitch ran. The court acquits you, and says so with some reluctance.",null,lossBad]))],{art:"courtmartial",map:"portsmouth"});
+const exchanged=()=>{shedD(.1);S.taken=(S.taken||0)+1;S.q+=6;toHalfPay(0);S.note="You are exchanged in the spring. The usual court martial acquits you honourably; it is not thought a fault to have been overpowered."};
+const escaped=()=>{S.taken=(S.taken||0)+1;S.q+=3;S.d=Math.round((S.d||0)*1.05);toHalfPay(0);S.note="You come home by Dover in a fishing boat. The court martial is brief, and the papers say more about the escape than the capture."};
+const held=()=>{shedD(.2);S.taken=(S.taken||0)+1;S.q+=10;toHalfPay(2);S.note="You are exchanged at last. The court martial sits in a hurry, and acquits you."};
+EVENT.ship_taken=sc("The colours come down",["They were over the side before the second broadside could be run out, and you had too few people left to throw them off. You give up your sword to a young man who is more frightened than you are.",
+ "You are marched inland with your officers. The French are civil. A colonel says that the war is a misfortune for gentlemen, and he is quite right."],[
+ O("Give your parole, and wait to be exchanged",{r:2,i:-3,h:-3},"Eighteen months pass at Verdun in French lessons, bad dinners and the company of other captains in your position. You are exchanged in the spring.",{do:exchanged}),
+ G("Try to escape",K("c",.35,[{d:8,r:6},"You are over the wall on a wet night, and in a fisherman’s boat before the alarm is given.",null,escaped],[{r:-4,h:-8,i:-4},"You are caught in the first week, and are marched to a fortress and put on bread and water. There is no parole for you after that.",null,held]))],{art:"point",map:"portsmouth"});
+function lossScene(){
+ const k=S.lossPending;if(!k)return null;delete S.lossPending;
+ if(S.part!==3||!S.ship||S.rank>=3)return null;
+ S.lossKind=k;const key=k==="taken"?"ship_taken":"ship_lost";if(S.seen)delete S.seen[key];return key;
 }
 // ---- commander years: a sloop of your own and a name still to be made ----
 const CMD=()=>S.part===3&&S.rank===0;
@@ -10822,6 +10859,7 @@ function pick0(k,fav){
  if(S.part===3&&S.rank<3&&/^(d18031|war[23])$/.test(S.cur)&&!S.flags.kepton){S.commission=(S.commission||0)+1;if(S.ship){newBerth();const bad=S.ship.bad;S.ship=newShip();S.ship.bad=bad;S.ship.audit=1}text+=" You are appointed to the {ship}."+follows();moved=true}
  if(o.risk)text+=capWord(went);
  text+=cmEnd(o,went);if(S.part===3&&o.risk)text+=shipWear(went);
+ if(S.part===3&&o.risk&&!went){const L=lossRoll(went);if(L)S.lossPending=L}
  const shown=heading(sc);
  const single=!S.flags.married;
  apply(fx);if(o.flag){S.flags[o.flag]=true;if(o.flag==="married")S.marriedQ=S.q||0}
