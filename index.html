@@ -3395,7 +3395,7 @@ pk("y24",[0,1],"Whales",["The lookout reports breakers on the bow. The breakers 
 
 // Children and their schooling. Each comes when the child is the right age.
 const age=y=>y?yr()-y:-1;
-const dauBorn=()=>S.dau||(S.flags.married&&!(S.seen&&S.seen.f_marry)&&!S.flags.late_wed?1794:0);
+const dauBorn=()=>S.dau||(S.flags.married&&S.seen&&S.seen.k_daughter&&!S.seen.f_marry&&!S.flags.late_wed?1794:0);
 const sonBorn=()=>S.son||(S.seen&&S.seen.f_son?1799:0);
 const KIDS={};
 const kid=(key,when,h,b,o,x)=>{KIDS[key]=when;EVENT[key]=sc(h,Array.isArray(b)?b:[b],o,Object.assign({map:"portsmouth"},x))};
