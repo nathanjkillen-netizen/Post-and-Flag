@@ -451,6 +451,8 @@ body{overflow-x:clip}
 
 .sea.inset{max-width:440px;margin:.2rem auto .9rem}.sea.inset figcaption{font-size:13px}.sea.inset svg{width:100%;height:auto;display:block}
 
+.holding h4 .age{font:italic 14px Fell,serif;color:var(--soft);margin-left:.4em}
+
 </style><script>if(/\.netlify\.app$/.test(location.hostname))document.documentElement.className+=" nl"</script></head><body><div class="wrap"><header><h1>Post and Flag<small>A sea officer’s life, entry by entry</small></h1><div id="chart"></div></header>
 <div class="grid" id="grid"><main id="main"></main><aside id="side"></aside></div></div>
 <script>
@@ -3744,7 +3746,7 @@ function armsView(){
  <button data-act="arms" data-k="done">Have them recorded</button>`);
  // where there is room, the drawing stands where the picture was, so it stays in sight while you choose
  const mount=document.querySelector("#main .mount"),box=$("armsbox"),fig=mount&&mount.querySelector("figure");
- if(mount&&box&&fig&&matchMedia("(min-width:900px)").matches){const img=fig.querySelector("img");img.style.cssText="display:block;width:100%;height:auto;margin:.4rem 0 .8rem";box.before(img);box.style.textAlign="center";mount.replaceChildren(box)}
+ if(mount&&box&&fig&&matchMedia("(min-width:900px)").matches){const img=fig.querySelector("img");img.style.cssText="display:block;width:100%;height:auto;margin:.4rem 0 .8rem";box.before(img);box.style.textAlign="center";box.style.paddingBottom="30px";mount.replaceChildren(box)}
 }
 function armsAct(v){
  if(!part3()||!entitled())return turnView();
@@ -5804,10 +5806,12 @@ const relScore=id=>{
  return S.reg&&S.reg[id]?S.reg[id].v:0;
 };
 const known=id=>id==="friend"?!!S.flags.fr_met:id==="wife"?!!S.flags.married:id==="son"?S.part===3&&!!sonBorn():id==="dau"?S.part===3&&!!dauBorn():!!(S.reg&&S.reg[id]);
+// a child is shown with the age they have now
+const kidAge=id=>{const b=id==="son"?sonBorn():id==="dau"?dauBorn():0;if(!b)return "";const a=Math.max(0,yr()-b);return ` <small class="age">${a<1?"an infant":"aged "+a}</small>`};
 peopleView=function(){
  const ids=Object.keys(CAST).filter(known),when=S.part===3?QN[S.q%4]+" "+yr():seasons()[Math.min(S.turn,seasons().length-1)];
  const one=id=>{const g=KIN[id],w=(WORDS[g]||WORDS.other)[band(relScore(id))],why=(S.reg&&S.reg[id]&&S.reg[id].why)||[];
-   return `<div class="holding"><h4>${esc(CAST[id].n())}</h4><p>${esc(CAST[id].d)} <em>${w[0].toUpperCase()+w.slice(1)}.</em></p>${why.length?`<p class="why">${why.map(esc).join("<br>")}</p>`:""}</div>`};
+   return `<div class="holding"><h4>${esc(CAST[id].n())}${kidAge(id)}</h4><p>${esc(CAST[id].d)} <em>${w[0].toUpperCase()+w.slice(1)}.</em></p>${why.length?`<p class="why">${why.map(esc).join("<br>")}</p>`:""}</div>`};
  render(`<!--doc:letters--><p class="kicker">${when}</p><h2>Your people</h2>${typeof creedView==="function"?creedView():""}${ids.length?GROUPS.map(g=>{const l=ids.filter(id=>KIN[id]===g);return l.length?`<h3>${g}</h3>`+l.map(one).join(""):""}).join(""):"<p>Nobody as yet has cause to think much about you.</p>"}
  <div class="row"><button data-act="acc" data-k="closebook">Back to your duty</button></div>`);
 };
