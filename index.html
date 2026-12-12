@@ -3743,7 +3743,7 @@ function armsAct(v){
 }
 // People who remember, and the scenes they walk into.
 const CAST={
- wife:{n:()=>wifeName(),d:"Your wife. Reads your letters twice, the second time for what is not in them.",if:()=>S.flags.married},
+ wife:{n:()=>wifeStyle(),d:"Your wife. Reads your letters twice, the second time for what is not in them.",if:()=>S.flags.married},
  harriet:{n:()=>"Harriet",d:"Your sister. Has the news of Alverstoke before it happens."},
  haines:{n:()=>"Haines",d:"Taught you to splice. Considers the lesson still in progress."},
  orde:{n:()=>"Mr Orde",d:"Master’s mate, then whatever fortune and you made of him."},
@@ -3752,11 +3752,22 @@ const CAST={
  sleath:{n:()=>"Captain Sleath",d:"Your junior by a fortnight, and has never forgiven it."}
 };
 const wifeName=()=>S.flags.newwife&&NEWWIFE[S.flags.newwife]?NEWWIFE[S.flags.newwife].first:loveId()?WOMEN[loveId()].first:S.seen&&S.seen.f_marry&&!S.flags.waiting?"Lydia":WOMEN[drawn()[0]].first;
+// what the world calls your wife, by what you have been made
+function wifeStyle(){
+ const f=wifeName(),h=S.honour||0;
+ if(!S.flags.married||!(S.bath||h>=1))return f;
+ const t=h>=4?"Countess "+(S.title?"of "+S.title:surname()):h===3?"Viscountess "+vTitle():"Lady "+surname();
+ return t+" ("+f+")";
+}
 const regard=v=>v>=6?"would follow you anywhere":v>=3?"thinks well of you":v>=0?"is well enough disposed":v>=-3?"is cool towards you":"does not forgive you";
 function regAdd(id,d,why){S.reg=S.reg||{};const r=S.reg[id]||(S.reg[id]={v:0,why:[]});r.v=Math.max(-10,Math.min(10,r.v+d));if(why){r.why.push(why+" ("+yr()+")");r.why=r.why.slice(-3)}}
 function peopleView(){
+ const fam=[];
+ if(S.flags.married&&!(S.reg&&S.reg.wife))fam.push([wifeStyle(),"Your wife."]);
+ if((S.honour||0)>=2)for(const [n,t] of childStyles())fam.push([n,"Styled "+t+"."]);
+ else if(S.honour===1&&sonBorn()&&!S.flags.son_lost)fam.push(["Edward","Heir to the baronetcy."]);
  const r=S.reg||{};const known=Object.keys(CAST).filter(k=>r[k]&&(!CAST[k].if||CAST[k].if()));
- render(`<!--doc:letters--><p class="kicker">${QN[S.q%4]} ${yr()}</p><h2>Your people</h2>${known.length?known.map(k=>`<div class="holding"><h4>${esc(CAST[k].n())}</h4><p>${esc(CAST[k].d)} <em>${regard(r[k].v)[0].toUpperCase()+regard(r[k].v).slice(1)}.</em></p>${r[k].why.length?`<p class="why">${r[k].why.map(esc).join("<br>")}</p>`:""}</div>`).join(""):"<p>You have not yet done anything that anyone in particular will remember.</p>"}
+ render(`<!--doc:letters--><p class="kicker">${QN[S.q%4]} ${yr()}</p><h2>Your people</h2>${known.length?known.map(k=>`<div class="holding"><h4>${esc(CAST[k].n())}</h4><p>${esc(CAST[k].d)} <em>${regard(r[k].v)[0].toUpperCase()+regard(r[k].v).slice(1)}.</em></p>${r[k].why.length?`<p class="why">${r[k].why.map(esc).join("<br>")}</p>`:""}</div>`).join(""):(fam.length?"":"<p>You have not yet done anything that anyone in particular will remember.</p>")}${fam.map(([n,d])=>`<div class="holding"><h4>${esc(n)}</h4><p>${esc(d)}</p></div>`).join("")}
  <div class="row"><button data-act="acc" data-k="closebook">Back to your duty</button></div>`);
 }
 const STARTERS={},DUEKEYS={};
@@ -5736,8 +5747,8 @@ for(const line of RELT.trim().split("\n")){const [h,p]=line.split("|");REL[h]=p.
 
 // ---- the people ----
 Object.assign(CAST,{
- son:{n:()=>"Edward",d:"Your son."},
- dau:{n:()=>"Frances",d:"Your daughter."},
+ son:{n:()=>{const c=childStyles().find(x=>x[0]==="Edward");return c?c[1]:(S.honour===1?"Edward, heir to the baronetcy":"Edward")},d:"Your son."},
+ dau:{n:()=>{const c=childStyles().find(x=>x[0]==="Frances");return c?c[1]:"Frances"},d:"Your daughter."},
  fortescue:{n:()=>"Captain Fortescue",d:"Your first patron, who remembers the old frigate as faster than she was."},
  bellamy:{n:()=>"Captain Bellamy",d:"Spare, grey, exceedingly clean and reputed impossible."},
  roland:{n:()=>"Sir Roland",d:"Has a borough, and a long memory for how it was used."},
