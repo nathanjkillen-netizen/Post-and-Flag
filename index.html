@@ -3563,10 +3563,10 @@ const surname=()=>S.name.split(" ").pop();
 const rankName=()=>S.ruinEnd||(S.ruin&&S.ruin.s>=2)?"Mr":S.yellow?"Rear-Admiral":S.rank===3?(S.full?"Admiral":S.vice?"Vice-Admiral":"Rear-Admiral"):broad()?"Commodore":S.rank>=1?"Captain":"Commander";
 function styled(){
  const h=S.honour||0,post=[h===1?"Bt":"",S.bath||"",h<2&&(S.flags.mp_w||S.flags.mp_g)&&!(S.ruin&&S.ruin.s>=2)?"MP":""].filter(Boolean).join(", ");
- const name=h>=2?["Lord ","Viscount ","Earl ","Marquess of ","Duke of "][h-2]+(h===3?vTitle():h>=5?(S.title||surname()):surname()):(has("courtesy")?"Lord ":h===1||S.bath?"Sir ":"")+S.name;
+ const name=h>=2?(h===4&&S.title?"Earl of "+S.title:["Lord ","Viscount ","Earl ","Marquess of ","Duke of "][h-2]+(h===3?vTitle():h>=5?(S.title||surname()):surname())):(has("courtesy")?"Lord ":h===1||S.bath?"Sir ":"")+S.name;
  return rankName()+" "+name+(post?", "+post:"");
 }
-const peerage=()=>S.honour===3&&S.vtitle?"Viscount "+S.vtitle:(S.honour>=5?["Marquess","Duke"][S.honour-5]+" of "+(S.title||surname()):S.honour>=2?["Baron","Viscount","Earl"][S.honour-2]+" "+surname()+(S.title?" of "+S.title:""):"");
+const peerage=()=>S.honour===3&&S.vtitle?"Viscount "+S.vtitle:(S.honour>=5?["Marquess","Duke"][S.honour-5]+" of "+(S.title||surname()):S.honour===4&&S.title?"Earl of "+S.title:S.honour>=2?["Baron","Viscount","Earl"][S.honour-2]+" "+surname()+(S.title?" of "+S.title:""):"");
 const LADY1=[
  " Your wife is now Lady {s}, and tries it over to the looking glass when she thinks you are not by.",
  " Your wife is now Lady {s}. The first tradesman to address her so is paid on the spot, and the second is paid twice.",
@@ -3591,8 +3591,8 @@ const LADY3=[
 const lady=k=>{if(!S.flags.married)return "";if(k&&!S.ladyFirst)S.ladyFirst=k;const first=!S.ladyFirst||S.ladyFirst===k;const L=first?(S.honour>=2?LADY2:LADY1):LADY3;return L[Math.floor(hash((S.seed||"")+"lady"+(S.honour||0)+(S.bath?"b":""))*L.length)].replace(/\{s\}/g,surname())}
 // courtesy titles: one son, one daughter, and what the world calls them
 const VTITLES=["Wickham","Portchester","Rowner","Titchfield","Cams"];
-const vTitle=()=>S.vtitle||surname();
-const sonStyle=()=>S.honour===6?"Marquess of "+vTitle():S.honour===5?"Earl of "+vTitle():S.honour===4?"Viscount "+vTitle():"the Honourable Edward "+surname();
+const vTitle=()=>S.vtitle||VTITLES[Math.floor(hash((S.seed||S.name)+":vt")*VTITLES.length)];
+const sonStyle=()=>S.honour===6?"Marquess of "+(S.title||vTitle()):S.honour===5?"Earl of "+(S.title||vTitle()):S.honour===4?"Viscount "+vTitle():"the Honourable Edward "+surname();
 const HUSBAND={flag:"Lacey",survey:"Ingram",contract:"Brough",prisoner:"de Saint-Aubin",curate:"Dove",verrall:"Verrall",marine:"Tolland",yankee:"Starbuck"};
 const husband=()=>{const id=Object.keys(HUSBAND).find(i=>S.flags["wed_"+i]);return id?HUSBAND[id]:""};
 const missis=()=>husband()==="de Saint-Aubin"?"Madame ":"Mrs ";
@@ -5784,7 +5784,7 @@ for(const line of RELT.trim().split("\n")){const [h,p]=line.split("|");REL[h]=p.
 
 // ---- the people ----
 Object.assign(CAST,{
- son:{n:()=>{const c=childStyles().find(x=>x[0]==="Edward");return c?cap1(c[1]):(S.honour===1?"Edward, heir to the baronetcy":"Edward")},d:"Your son."},
+ son:{n:()=>{const c=childStyles().find(x=>x[0]==="Edward");return c?(S.honour>=4?"Edward, "+c[1]:cap1(c[1])):(S.honour===1?"Edward, heir to the baronetcy":"Edward")},d:"Your son."},
  dau:{n:()=>{const c=childStyles().find(x=>x[0]==="Frances");if(dauWed()&&husband()){const m=dauMarried();return cap1(m)+(/^Lady Frances/.test(m)?"":" (Frances)")}return c?cap1(c[1]):"Frances"},d:"Your daughter."},
  fortescue:{n:()=>"Captain Fortescue",d:"Your first patron, who remembers the old frigate as faster than she was."},
  bellamy:{n:()=>"Captain Bellamy",d:"Spare, grey, exceedingly clean and reputed impossible."},
@@ -7272,7 +7272,7 @@ function ending3(){
  if(styleLine())kid.push(styleLine());
  if(S.slight)kid.push("What you did in "+S.slight.y+" was never properly acknowledged. Those who were there have not forgotten it, and say so, loudly, at dinners.");
  if(!sonBorn()&&S.flags.will_heir)kid.push("Will has the house after you, and the second-best kettle with it.");
- const heir=h>=1?(sonBorn()&&!S.flags.son_lost?"Edward will be "+(h===1?"Sir Edward":(h===4?"Earl "+surname():h===3?"Viscount "+vTitle():"Lord "+surname()))+" after you.":h>=2?"With no son the title will die with you, which troubles you less than you expected.":"With no son the baronetcy will die with you."):"";
+ const heir=h>=1?(sonBorn()&&!S.flags.son_lost?"Edward will be "+(h===1?"Sir Edward":(h>=4?peerage():h===3?"Viscount "+vTitle():"Lord "+surname()))+" after you.":h>=2?"With no son the title will die with you, which troubles you less than you expected.":"With no son the baronetcy will die with you."):"";
  const worn=[S.bath?"the "+(S.bath==="KB"?"red riband of the Bath":S.bath==="KCB"?"star of a Knight Commander of the Bath":"Grand Cross of the Bath"):"",S.medals?(S.medals===1?"a gold medal":S.medals+" gold medals"):"",S.sword?"a Patriotic Fund sword":""].filter(Boolean);
  const follow=S.men>=60||S.m>=60?"On the anniversary of your action, old hands you have not seen in years arrive at the door, expecting beer and getting it.":"A few old shipmates write at Christmas.";
  const score=careerScore();
