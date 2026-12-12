@@ -9597,22 +9597,114 @@ const sevOf=()=>typeof sev==="function"?sev():.7;
 const toHalfPay=(hold)=>{S.hp=1;S.hpQ=S.q;S.shipBad=0;S.ship=null;S.men=Math.round(S.men*.6);S.hpHold=S.q+hold;S.hpPeace=0;if(typeof goTo==="function")goTo("H",S.q+3)};
 const shedD=f=>{S.d=Math.round((S.d||0)*(1-f*sevOf()))};
 const lossOK=()=>{shedD(S.lossKind==="sunk"?.1:.2);S.lost=(S.lost||0)+1;toHalfPay(3);S.note="You are honourably acquitted, as is the custom. There is no ship for you yet."};
-const lossBad=()=>{shedD(S.lossKind==="sunk"?.25:.35);S.lost=(S.lost||0)+1;toHalfPay(6);S.note="You are acquitted, with a caution. There is no ship for you for some time."};
+const lossBad=()=>{
+ if(S.verdict){S.lost=(S.lost||0)+1;S.over="dismissed";S.cur=null;return}
+ shedD(S.lossKind==="sunk"?.25:.35);S.lost=(S.lost||0)+1;toHalfPay(6);S.note="You are acquitted, with a caution. There is no ship for you for some time."};
+// a court that has found her lost through your fault does not always stop at a caution
+const verdictText=S=>{
+ const pressed=S.lossWhy&&S.lossWhy.pressed,low=S.lossWhy&&S.lossWhy.hull<25,m=S.diff==="easy"?.6:S.diff==="hard"?1.3:1;
+ const p=Math.min(.75,(.3+(pressed?.2:0)+(low?.1:0)+((S.black||0)>=1?.15:0))*m);
+ S.verdict=Math.random()<p;
+ const why=pressed?"that she was driven past what her condition would bear":low?"that she was kept at sea in a condition in which she should not have been":"that the loss might have been avoided by a more careful officer";
+ return S.verdict?"The court is a long time out. The president reads the finding standing: "+why+". You are dismissed from His Majesty’s service, and the sentence is read in the usual terms. The sword is turned with its point towards you.":"The court is a long time out. The president reads the finding standing: "+why+". You are acquitted, but with a caution, and the sword is not returned at once."};
 EVENT.ship_lost=sc("The loss of the ship",[S=>S.lossKind==="sunk"?"She went down by the head in the dog watches, with her colours still flying, and the boats pulled hard to be clear of the suck of it. Most of your people were got off, some by the enemy’s boats and some by your own. You were the last over her side.":"She struck in the dark and lay over, and by the forenoon there was nothing of her above water but the mastheads. You were the last off her. Most of your people are alive, which the master says is more than he had looked for.",
  "The Admiralty orders the usual court martial, as it does for every captain who loses a ship. For most it is a formality, and the sea officers who sit on it have all been in some such place themselves."],[
- G("Put the facts as plainly as you can",K("c",.75,[{r:4},"The court finds that she was lost in spite of every exertion, and acquits you honourably. The president returns your sword.",null,lossOK],[{r:-8,i:-6},"The court acquits you, but the president remarks that zeal is no substitute for judgment, and he does not return your sword at once.",null,lossBad])),
- G("Let the master’s log speak for you",K("n",.7,[{r:3},"The log is open at every watch and says what you say. The court acquits you honourably.",null,lossOK],[{r:-8,i:-6},"The log has gaps where the pitch ran. The court acquits you, and says so with some reluctance.",null,lossBad]))],{art:"courtmartial",map:"portsmouth"});
-const exchanged=()=>{shedD(.1);S.taken=(S.taken||0)+1;S.q+=6;toHalfPay(0);S.note="You are exchanged in the spring. The usual court martial acquits you honourably; it is not thought a fault to have been overpowered."};
-const escaped=()=>{S.taken=(S.taken||0)+1;S.q+=3;S.d=Math.round((S.d||0)*1.05);toHalfPay(0);S.note="You come home by Dover in a fishing boat. The court martial is brief, and the papers say more about the escape than the capture."};
-const held=()=>{shedD(.2);S.taken=(S.taken||0)+1;S.q+=10;toHalfPay(2);S.note="You are exchanged at last. The court martial sits in a hurry, and acquits you."};
+ G("Put the facts as plainly as you can",K("c",.75,[{r:4},"The court finds that she was lost in spite of every exertion, and acquits you honourably. The president returns your sword.",null,lossOK],[{r:-8,i:-6},verdictText,null,lossBad])),
+ G("Let the master’s log speak for you",K("n",.7,[{r:3},"The log is open at every watch and says what you say. The court acquits you honourably.",null,lossOK],[{r:-8,i:-6},verdictText,null,lossBad]))],{art:"courtmartial",map:"portsmouth"});
+// ---- captivity: a run of scenes of its own, as the French held their prisoners, on parole in a town or shut up in a fortress ----
+const plan=n=>()=>{S.cap.plan=(S.cap.plan||0)+n;S.capPlan=S.cap.plan};
+const capGo=path=>()=>{S.cap={path,n:0,max:path==="fort"?4:3,plan:0,used:{}};S.capPlan=0;S.ship=null;S.hp=1;S.hpQ=S.q;S.hpHold=S.q+99;S.men=Math.round(S.men*.6);S.hpPeace=0;if(typeof goTo==="function")goTo("H",S.q+99)};
+function capEnd(res){
+ const path=S.cap?S.cap.path:"verdun";S.cap=null;S.capPlan=0;S.taken=(S.taken||0)+1;
+ S.s=Math.round(S.s*.92);S.n=Math.round(S.n*.92);S.c=Math.round(S.c*.95);
+ if(res==="exchange"){shedD(.1);S.note="You are exchanged, and the usual court martial acquits you honourably; it is not thought a fault to have been overpowered. You come home thinner, and slower with a quadrant than you were."}
+ else if(res==="escape"){S.d=Math.round((S.d||0)*1.05);if(path==="verdun")S.r=Math.max(0,S.r-12);S.note=path==="verdun"?"You are home by way of a fishing boat. The papers make a good deal of the escape, and the Admiralty a little of the parole, which you gave and did not keep.":"You are home by way of a fishing boat. The court martial is brief, and the papers say more about the escape than the capture."}
+ else{shedD(.2);S.q+=4;if(path==="verdun")S.r=Math.max(0,S.r-8);S.note="You are exchanged at last, after a worse winter than the first"+(path==="verdun"?", and with your parole broken against you":"")+". The court martial sits in a hurry, and acquits you."}
+ S.hp=1;S.hpQ=S.q;S.hpHold=S.q+2;S.hpPeace=0;S.ship=null;if(typeof goTo==="function")goTo("H",S.q+3);
+}
 EVENT.ship_taken=sc("The colours come down",["They were over the side before the second broadside could be run out, and you had too few people left to throw them off. You give up your sword to a young man who is more frightened than you are.",
- "You are marched inland with your officers. The French are civil. A colonel says that the war is a misfortune for gentlemen, and he is quite right."],[
- O("Give your parole, and wait to be exchanged",{r:2,i:-3,h:-3},"Eighteen months pass at Verdun in French lessons, bad dinners and the company of other captains in your position. You are exchanged in the spring.",{do:exchanged}),
- G("Try to escape",K("c",.35,[{d:8,r:6},"You are over the wall on a wet night, and in a fisherman’s boat before the alarm is given.",null,escaped],[{r:-4,h:-8,i:-4},"You are caught in the first week, and are marched to a fortress and put on bread and water. There is no parole for you after that.",null,held]))],{art:"point",map:"portsmouth"});
+ "You are marched inland with your officers. The French are civil. A colonel says that the war is a misfortune for gentlemen, and he is quite right. He asks whether you will give your parole, which would let you live in a town and walk a mile from the church, or whether you would rather not, and be kept where you can be counted."],[
+ O("Give your parole, and wait to be exchanged",{r:2,i:-3,h:-3},"You sign the paper, and are told the name of the town. It is not one that you have heard of.",{do:capGo("verdun")}),
+ O("Refuse it, and be held",{r:5,c:2,h:-5},"The colonel bows. He has the manner of a man who expected nothing else and will see that you suffer for it with great politeness.",{do:capGo("fort")})],{art:"point",map:"portsmouth"});
+// the bank of captive scenes; a scene may be for either sort of captivity, or for one only
+const CAPS=[];const cs=(k,path,h,body,opts,extra)=>{EVENT["cap_"+k]=sc(h,body,opts,Object.assign({art:"point",map:"portsmouth"},extra||{}));CAPS.push([k,path,extra&&extra.when])};
+cs("commandant","any","The commandant",["The commandant of the depot is an old colonel with one arm and a dog, and he has wanted for years to have an English captain to talk to. He has never seen the sea.","He sends a corporal with an invitation, and a second corporal to see that the first returns."],[
+ O("Dine with him, and be agreeable",{r:2,h:3},"He asks you a great deal about the Downs, and you tell him a great deal that is not true of them. He is so happy that he lets your officers out to chop wood.",{do:()=>{}}),
+ O("Decline: you are a prisoner, not a guest",{r:4,h:-3},"He is hurt, and for a month is noticeably less indulgent about candles."),
+ O("Ask him, as one old soldier to another, for books",{c:2},"He sends sixteen, all by Rousseau, and a Latin grammar. You read the lot.")]);
+cs("letter","any","Your letters",["The letters come through a cartel and a censor, and arrive opened and opened again, with a fortnight’s dust on them. Some are from home. One, from an old friend at the Admiralty, is mostly a list of the weather.","You may write one sheet a month. It will be read by two clerks, who will find it dull, and by a third, who will not."],[
+ O("Write home, and say only that you are well",{h:9},"It is a dull letter, and it is the best you have ever written."),
+ G("Write one that says more than it seems to, for the friend at the Admiralty",K("n",.5,[{i:3,r:3},"The friend reads it twice, and goes to see the Second Secretary, who also reads it twice."],[{i:-2},"It never arrives, and a gendarme is very polite to you for a week."]))]);
+cs("fever","any","The fever",["Eleven of the prisoners are down with a low fever that began in the lower barrack and has been working its way up. The depot surgeon is French and is down with it himself. A boy of fifteen, a master’s mate from a sloop, is the sickest.","Nobody has asked you to nurse him. There is no one else."],[
+ G("Sit up with him, and take your turn with the others",K("c",.7,[{men:6,r:3},"He lives, and says so in a very small voice. The others look at you rather differently."],[{h:-4,r:-1},"The boy lives. You do not, for three weeks, entirely."])),
+ O("Keep your distance, and see that the sick are fed",{h:2},"The sick are fed. Two of them do not get up. You were not asked to do more, and you will think about it again.")]);
+cs("models","any","The bone ships",["The prisoners make ship models out of beef bones, which they save at dinner, and sell them through the grating to the townspeople. They are exquisite, and have every rope. A fourth-rate in bone, with her gunports opening, will fetch a guinea.","A lieutenant from a lost cutter says you may join the trade, and that he needs someone who knows how a ship is actually put together."],[
+ O("Take a place at the bench",{p:900,s:1},"By the spring you have a name in the town as the English captain who makes the good frigates. Your first sale is to the commandant, who has never seen one."),
+ O("Teach the midshipmen to take off the lines of their old ships",{c:2,men:3},"It keeps them out of mischief. Three of them will be more use to you in the end than they were before.")]);
+cs("offer","any","A gentleman from Paris",["A civil man in a good coat arrives by the Paris coach and asks to be shown the English captain. He wishes you well, and has read the Gazette, and knows the names of your last three commissions.","He has come with a proposal. It need not be foolish. There are, he says, a great many things that an English officer knows which are of no importance to anyone, and he would be so glad to hear them. You would, of course, be moved to the town, and have the better table."],[
+ O("Refuse, and say so with some warmth",{r:6},"He is not offended. He writes something in a small book and goes away on the same coach. You are not asked again."),
+ G("Say that you will consider it, and be moved to the town",K("c",.4,[{h:3,r:2},"You tell him a great deal about nothing, in great detail. He takes notes for a month, and goes home delighted."],[{r:-10,i:-4},"The Admiralty hears of it by a different route from yours, and not kindly."]))]);
+cs("news","any","A newspaper",[S=>yr()===1798?"The newspaper is Dutch, and three weeks old, and says that an English fleet has destroyed the French in a bay on the Egyptian coast. The commandant has not seen it. You decide that he will not hear about it from you.":yr()>=1805&&yr()<=1806?"The newspaper is Swiss, and nine days old, and says that there has been a great battle off Cadiz. It says that Lord Nelson is dead. It does not say who won, and nobody will tell you.":"The newspaper is a month old, and reaches you in the pocket of a cartel’s surgeon. It has a page about a convoy, and a column about a trial in Paris, and nothing whatever that you wanted to know."],[
+ O("Drink the King’s health, quietly, with your officers",{r:2,men:3},"The commandant’s corporal pretends not to hear. It is the first thing in a month that has made anybody laugh."),
+ O("Keep it to yourself; your hosts are in no humour",{h:1,c:1},"It is hard to keep. You manage it, and are rather proud of yourself afterwards.")]);
+cs("winter","any","Midwinter",["It is the coldest winter that the oldest man in the town can remember, and the stove in the barrack draws like a chimney in a gale. The bread is frozen. Somebody has found a goose.","A midshipman, whose name you have never been told and who has the best voice in the room, is asked to sing. He does not seem to know that it is Christmas."],[
+ O("Divide the goose by watches, as at sea",{men:5,h:3},"It is a very small goose. You divide it carefully, and nobody has ever eaten so slowly."),
+ O("Make a speech",{r:2,h:2},"It is a short speech and a bad one, and they cheer it as though it were Pitt’s.")]);
+cs("plot","any","The man with the saw",["An old master’s mate in the next cell has a watch-spring saw that he says came to him in the lining of a coat, and a map of the country between here and the coast that he has drawn out of a dream. He is, as far as you can tell, entirely serious.","He wants a captain to give it standing. You are the only captain in the building."],[
+ O("Say that you will have no part in it",{r:3},"He is disappointed, and does not speak of it again. The saw goes back into the coat."),
+ O("Study the map, and say nothing yet",{n:2},"It is a better map than you had expected. It is wrong in two places, and you know which.",{do:plan(1)}),
+ G("Join the committee, and provide the seamanship",K("c",.55,[{c:3,r:2},"There are four of you, and a plan with a boat in it. Nobody has told the commandant, and you intend to keep it that way.",null,plan(2)],[{r:-3,h:-4},"A gaoler finds the saw under a loose board. There is a search, and a great deal of shouting, and a week of bread."]))]);
+cs("tables","verdun","The tables",["There is a gaming house in the town, kept by a Dutchman, that is open all night to the English on parole. Sons of lords play at it with more money than judgment, and their bills are met by fathers who will not see the Admiralty’s accounts for the whole war.","A baronet’s son in a very good coat asks you to make a fourth."],[
+ O("Stay away",{r:2},"You hear the next morning that the baronet’s son has lost four hundred pounds. He is delighted with it."),
+ G("Sit down with a guinea",K("i",.5,[{p:1200,i:2},"You rise with twelve guineas and a reputation you did not seek."],[{p:-1200,r:-3},"You rise five pounds the poorer, and a good deal the wiser, and are asked to dine by the winner."]))]);
+cs("list","verdun","The parole book",["Every officer on parole signs a book at noon in the Hôtel de Ville, and any who is absent is reported. The clerk is a thin man with a large ledger and an enormous sense of the importance of both. He has never lost a prisoner, and is very unhappy about it.","In the first week you are asked whether you wish to be called Captain or Monsieur. You say that the question has not arisen."],[
+ O("Sign the book at noon, every day, with a flourish",{r:2},"The clerk keeps it for the day when it is read to the Emperor. It is a tidy book."),
+ O("Make a friend of the clerk",{i:2,h:2},"His father was a fishmonger. He has a great respect for the English Navy, and thinks it the reason for the price of cod.")]);
+cs("school","verdun","The widow’s school",["A widow in the Rue du Palais keeps a school for the English officers, who pay her in tobacco and brandy and the occasional guinea. She teaches French, and has opinions about all of it.","The midshipmen are very much afraid of her. You have been wondering whether you might be."],[
+ O("Take the lessons",{c:2,i:2},"By the spring you can order a dinner, abuse a cook and, to the widow’s satisfaction, make a bad pun in the subjunctive."),
+ O("Teach her the English naval songs",{h:4,men:2},"They are not her kind of song. She learns them very quickly.")]);
+cs("debts","verdun","A young lord’s debts",["A lieutenant of nineteen, whose father is a peer and whose mother is a good deal more of one, has run up eight hundred pounds at the tables, and has had a letter from his tailor. He asks to see you, in the manner of a man who expects to be shot.","You have, by great care, sixty pounds."],[
+ O("Lend him what you can, and talk to his father in your next letter",{p:-3600,i:4,r:3},"His father writes a long, grateful, rather vague note. You will remember it later."),
+ O("Tell him to stop, and to take his father’s cheque to a different table",{r:2},"He is offended, and is in the end a great deal better for it.")]);
+cs("duel","verdun","A quarrel at cards",["Two captains of marines, who have not spoken for a year, quarrel over the wording of a toast. There is a meeting arranged for the morning, in a field behind the Citadel, and each has asked you to be a second.","It is an offence, in law and by the French, to fight. It is an offence in the English book not to."],[
+ G("Make them shake hands",K("r",.6,[{r:4,c:2},"The matter ends in a dinner, which both pay for."],[{r:-3,h:-2},"They fight, and one is hit in the arm, and the matter ends in a dinner, which you are asked to pay for."])),
+ O("Refuse to be a second, and say why",{r:2},"Neither is pleased. Both think better of it in the morning.")]);
+cs("cell","fort","The cell",["The cell is nine feet by six, and has one window, which is too high to look out of and just low enough to let the rain in. The door is oak, and the lock is French and very good.","You have been told that you will be kept here until you give your parole, or are exchanged. You work out that it is the thirty-first of the month, and then you wonder if it is."],[
+ O("Keep the day as you would at sea: watches, exercise, accounts",{c:2,h:-1},"It is a small, stiff routine, and it holds. In the second month the gaoler begins to say good morning."),
+ O("Write the names of every ship you have served in on the wall",{h:3,r:1},"There are eleven, with the year. You are surprised how many of the men you can remember.")]);
+cs("gaoler","fort","The gaoler",["The gaoler is an old sergeant of the line, with a bad leg and a worse temper. He has been twenty years in the army, fought at Valmy, and has no more opinion of the Emperor than of the weather.","He wants tobacco, and will not say so."],[
+ O("Bribe him for a candle and a newspaper",{p:-600,c:2},"He brings both on the same night. The newspaper is a week old, and the candle is the one he was keeping for himself.",{do:plan(1)}),
+ O("Treat him as a shipmate, and ask about Valmy",{r:3,h:3},"It takes an hour, and is the best hour of your month.")]);
+cs("hunger","fort","The bread",["The bread is black, and the soup is a rumour, and the ration is cut every time there is an inspection. A lieutenant in the next cell is losing his teeth.","There is a way, the gaoler says, to improve the table, and it requires a gentleman’s word, and a gentleman’s promises."],[
+ O("Give the promise, and eat",{h:4,r:-2},"It is a small promise. You are quite sure that you will not keep it."),
+ O("Eat what you are given",{r:4,h:-4},"It is not enough. You write nothing about it in your next letter, which is the harder thing.")]);
+cs("night","fort","The night of the file",["A prisoner two doors along has got hold of a file, and a rope, and a good deal of nerve. There is a window onto a drain, and a drain onto a wall, and a wall onto a field where there is, he says, nothing at all.","He has been three weeks on the plan, and needs one thing more, which is an officer who knows the stars."],[
+ G("Give him the stars",K("n",.55,[{c:3,r:3},"The drain is as foul as he said. The wall is where he said it was. The field is not entirely empty, but you are over it before they are awake.",null,plan(2)],[{r:-3,h:-4},"Three men are taken in the field, and you are taken in the drain. There is a week of bread.",null,plan(1)])),
+ O("Tell him that you will think about it",{h:1},"You think about it for the rest of the night. In the morning he is gone, and nobody mentions him.")],{when:()=>S.cap&&S.cap.plan>=1});
+cs("march","any","The road inland",["You are marched inland by a sergeant of gendarmes who is polite to you, and by a mounted officer who is not. The villages come out to look at you; the children are the most interested, and are evidently disappointed that you have no horns.","On the third day you are given a cart, because the roads are bad and the sergeant has a bad knee."],[
+ O("Look about you, and remember every road and river",{n:2},"You will know them again, if you are ever asked. The sergeant, who sees you counting church towers, says nothing and turns his head."),
+ O("Talk to the sergeant, who has a brother a prisoner in England",{r:2,i:1},"He has had two letters from the brother, who says that the food is very good and the people uncivil. You do not tell him which is true of Chatham."),
+ O("Keep your people together, and your temper",{c:2,men:3},"You are marched in step, which the French find faintly insulting. Nobody is ill-used.")]);
+const capPool=()=>CAPS.filter(([k,p,w])=>(p==="any"||p===S.cap.path)&&!S.cap.used[k]&&(!w||w()));
+EVENT.cap_end=sc("The cartel",[S=>S.cap&&S.cap.path==="fort"?"An officer in a clean coat comes down the passage, reads your name off a paper, and asks whether you are the English captain of that name. It seems you are to be exchanged, for a Frenchman of the same rank who has been waiting rather longer than you. The cartel sails from Morlaix on the next tide.":"The clerk of the parole book is in tears. You are to be exchanged, for a Frenchman of the same rank, who has been waiting rather longer than you. The cartel sails from Morlaix on the next tide, and you are to be in the coach to it at dawn.",
+ "There is another way to go, if you have the plan for it, and the nerve."],[
+ O("Go to the cartel",{r:2,h:5},"It is an indifferent vessel with a good deal of tobacco aboard. You are sick, for the first time in years, and quite happy.",{do:()=>capEnd("exchange")}),
+ G("Make the attempt on the night before, on long odds",K("c",.4,[{d:8,r:6},"You are over the wall on a wet night, and in a fisherman’s boat before the alarm is given. The cartel sails without you.",null,()=>capEnd("escape")],[{r:-4,h:-8,i:-4},"You are caught on the Morlaix road by a patrol, and are marched back, and kept. The cartel sails without you.",null,()=>capEnd("held")]),{need:{capPlan:2}}),
+ G("Make the attempt on the night before, with the plan you have made",K("c",.65,[{d:8,r:6},"The plan works as it was drawn, which almost never happens. You are in a fisherman’s boat before the alarm is given, and the cartel sails without you.",null,()=>capEnd("escape")],[{r:-4,h:-8,i:-4},"You are caught on the Morlaix road by a patrol, and are marched back, and kept. The cartel sails without you.",null,()=>capEnd("held")]),{need:{capPlan:4}})],{art:"point",map:"portsmouth"});
+// the next scene of a captivity, or the end of it
+function capNext(){
+ const c=S.cap;let key;
+ if(c.n===0)key="cap_march";
+ else if(c.n>c.max)key="cap_end";
+ else{const pool=capPool();key=pool.length?"cap_"+pool[Math.floor(Math.random()*pool.length)][0]:"cap_end"}
+ c.used[key.slice(4)]=1;c.n++;
+ if(key==="cap_end"&&c.n<=c.max)c.n=c.max+1;
+ S.q+=c.n===1?1:2;S.turn++;S.cur=key;S.step=1;S.note="";
+}
 function lossScene(){
  const k=S.lossPending;if(!k)return null;delete S.lossPending;
  if(S.part!==3||!S.ship||S.rank>=3)return null;
- S.lossKind=k;const key=k==="taken"?"ship_taken":"ship_lost";if(S.seen)delete S.seen[key];return key;
+ S.lossWhy={pressed:S.pressUntil&&S.q<S.pressUntil+2,hull:S.ship.hull};S.lossKind=k;const key=k==="taken"?"ship_taken":"ship_lost";if(S.seen)delete S.seen[key];return key;
 }
 // ---- commander years: a sloop of your own and a name still to be made ----
 const CMD=()=>S.part===3&&S.rank===0;
@@ -10835,7 +10927,7 @@ function turnView(){
  const sc=T.scenes[S.step-1];
  const body=sc.b.map(par=>{if(typeof par==="function")return `<p>${fill(par(S))}</p>`;const m=par.match(/^\{(anne|verrall|cert)\}$/);return `<p>${m?esc(DYN[m[1]](S)):fill(par)}</p>`}).join("");
  render(`${pic(sc.art||sc.h)||chart(sc.map||T.map,sc.incident)}${kicker}${sc.incident?'<p class="alarm">An incident</p>':""}<h2>${esc(heading(sc))}</h2>${body}${sc.rec?`<p class="rec">From the record: ${esc(sc.rec)}</p>`:""}
- <div class="choices">${sc.o.map((o,k)=>{const short=x=>!sc.incident&&!x.risk&&x.fx.p<0&&S.p<-x.fx.p,poor=short(o)&&!sc.o.every(short);return `<button class="choice" data-act="pick" data-k="${k}" ${poor||unmet(o)?"disabled":""}><span>${fill(o.t)}</span><small>${preview(o)}${poor?' <em>(you cannot afford this)</em>':""}${unmet(o)?' <em>('+(o.need&&"favours" in o.need?"nobody owes you one":o.need&&"i" in o.need?"you have too little standing":"not yet within your skill")+')</em>':""}</small></button>${o.risk&&navalRisk(o)?pressButton(k):o.risk&&favours()?`<button class="byfav" data-act="fav" data-k="${k}">Call in a favour: make it certain ${favDots(favours())}</button>`:""}`}).join("")}${pressNote(sc)}</div>`,(S.entry||0)+1);
+ <div class="choices">${sc.o.map((o,k)=>{const short=x=>!sc.incident&&!x.risk&&x.fx.p<0&&S.p<-x.fx.p,poor=short(o)&&!sc.o.every(short);return `<button class="choice" data-act="pick" data-k="${k}" ${poor||unmet(o)?"disabled":""}><span>${fill(o.t)}</span><small>${preview(o)}${poor?' <em>(you cannot afford this)</em>':""}${unmet(o)?' <em>('+(o.need&&"favours" in o.need?"nobody owes you one":o.need&&"i" in o.need?"you have too little standing":o.need&&"capPlan" in o.need?"you have no plan for it":"not yet within your skill")+')</em>':""}</small></button>${o.risk&&navalRisk(o)?pressButton(k):o.risk&&favours()?`<button class="byfav" data-act="fav" data-k="${k}">Call in a favour: make it certain ${favDots(favours())}</button>`:""}`}).join("")}${pressNote(sc)}</div>`,(S.entry||0)+1);
 }
 const plateOf=(id,alt)=>`<img src="pic-${id}.jpg" alt="${alt}" style="display:block;width:100%;max-width:100%;height:auto;margin:.8rem 0">`;
 // once there is a family old enough to listen, they are shown reading the news at home
@@ -10883,7 +10975,7 @@ function pick0(k,fav){
 }
 function next(){
  S.pending=null;S.step++;
- if(part3()){if(S.step>1){if(struck())ruinNext();else advance3()}save();return turnView()}
+ if(part3()){if(S.step>1){if(S.cap)capNext();else if(struck())ruinNext();else advance3()}save();return turnView()}
  if(S.step>turns()[S.turn].scenes.length){const finished=S.turn;S.step=0;S.turn++;S.p+=part2()?PAY2-homeTick():20;
   for(const c in S.cond){if(--S.cond[c]<=0)delete S.cond[c]}
   S.note=S.homeMsg||"";S.homeMsg="";
