@@ -3375,12 +3375,12 @@ const dauBorn=()=>S.dau||(S.flags.married&&!(S.seen&&S.seen.f_marry)&&!S.flags.l
 const sonBorn=()=>S.son||(S.seen&&S.seen.f_son?1799:0);
 const KIDS={};
 const kid=(key,when,h,b,o,x)=>{KIDS[key]=when;EVENT[key]=sc(h,Array.isArray(b)?b:[b],o,Object.assign({map:"portsmouth"},x))};
-kid("f_son",()=>S.flags.married&&!S.flags.late_match&&!sonBorn()&&(S.seen.f_marry?S.q>=(S.marriedQ||0)+4:S.q>=1798*4),"A son",[
- "The letter has been to two wrong stations and is limp with handling. You have a son. He was born on a night of such wind that the midwife could not be fetched until it was nearly over, and has been named Edward.","{wife} writes that he roars like a boatswain, and that she has measured him against your sea boot."],[
+kid("f_son",()=>S.flags.married&&(!S.childQ||S.q>=S.childQ+4)&&!S.flags.late_match&&!sonBorn()&&(S.seen.f_marry?S.q>=(S.marriedQ||0)+4:S.q>=1798*4),"A son",[
+ S=>(typeof atHome==="function"&&atHome()?"The letter has come by the Gosport coach, and by a neighbour’s boy after it, and is limp with handling.":"The letter has been to two wrong stations and is limp with handling.")+" You have a son. He was born on a night of such wind that the midwife could not be fetched until it was nearly over, and has been named Edward.","{wife} writes that he roars like a boatswain, and that she has measured him against your sea boot."],[
  O("Ask for leave",{h:12,i:-4},"You are five days on the road. He grips your finger and will not let go, and you stand bent double for the better part of an hour sooner than disturb him."),
  O("Send your prize money for his keep",{h:6,p:-600},"Put in the funds in his name."),
  O("Splice the main brace",{men:8,h:2,p:-100},"The whole ship drinks his health. He is not yet a month old and has a hundred and eighty uncles.")],{born:"son"});
-kid("k_daughter",()=>S.flags.married&&!S.flags.late_match&&!S.dau&&(S.seen.f_marry?S.q>=(S.marriedQ||0)+10:S.q>=(S.flags.late_wed?1797:1794)*4),"A daughter",[
+kid("k_daughter",()=>S.flags.married&&(!S.childQ||S.q>=S.childQ+4)&&!S.flags.late_match&&!S.dau&&(S.seen.f_marry?S.q>=(S.marriedQ||0)+10:S.q>=(S.flags.late_wed?1797:1794)*4),"A daughter",[
  "{wife} writes that you have a daughter, to be christened Frances, and that the child already has an expression of doubting what she is told.","Enclosed, in a twist of paper, is something so fine and pale that you take it at first for a thread from the wrapping."],[
  O("Ask for leave",{h:12,i:-4},"She is sick on your best coat, which everyone agrees is a mark of favour."),
  O("Write by return, and send a coral and bells",{h:6,p:-60},"The coral arrives. She bites it, thoughtfully."),
@@ -10715,6 +10715,7 @@ function pick0(k,fav){
  const single=!S.flags.married;
  apply(fx);if(o.flag){S.flags[o.flag]=true;if(o.flag==="married")S.marriedQ=S.q||0}
  if(then)then();
+ if(sc.born)S.childQ=S.q;
  if(sc.born)S[sc.born]=sc.born==="dau"&&!S.dau&&dauBorn()?dauBorn():yr();
  const gazette=recordDeed(sc,o,went);
  remember(sc,o);
