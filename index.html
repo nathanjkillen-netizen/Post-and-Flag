@@ -9137,6 +9137,9 @@ function flagTick(){
  if(S.vice&&S.viceQ===undefined)S.viceQ=S.q;
  const was=S.flagStep||0;let n=Math.max(was,flagStepNow());
  if(n===8&&yr()<1805)n=7;
+ // the Fleet is reached through the Red, and the Red is worn for a while first
+ if(n>=9&&!(was===8&&S.redQ!==undefined&&S.q>=S.redQ+6))n=Math.max(was,8);
+ if(n===8&&was<8)S.redQ=S.q;
  S.flagStep=n;if(n>=6)S.full=1;
  if(was<9&&n>=9)S.letter={k:"fleet",date:String(yr())};else if(was<6&&n>=6)S.letter={k:"adm",col:COLOURS[n%3],date:String(yr())};
  // the first flag and the vice-admiral’s have their own days
