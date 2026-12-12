@@ -6964,7 +6964,7 @@ function homeTick(){
  // works in hand
  if(h.build&&h.t>=h.build.at){const b=h.build;h.build=null;
   if(b.lvl!=null){h.lvl=b.lvl;h.staff=Math.min(h.staff,HOMES[h.lvl].max);h.cond=Math.max(h.cond,85);msgs.push(HOMES[b.lvl].n+" is finished. The workmen stand at the door, hats in hand, and will not be told it is not tea-time.")}
-  else{h.extras.push(b.x);msgs.push(HEXTRAS[b.x].done)}}
+  else{h.extras.push(b.x);msgs.push(momFix(HEXTRAS[b.x].done))}}
  const even=h.t%2===0;
  // how you keep house is how you are known
  if(h.table===2&&even)apply({i:(hasX("dining")?2:1)+(hasX("ballroom")?1:0),m:1});
@@ -7021,7 +7021,7 @@ function houseMenu(msg){
  const tile=(id)=>{const x=HEXTRAS[id],built=hasX(id),going=h.build&&h.build.x===id,lack=(x.needs||[]).filter(n=>!hasX(n)),short=h.lvl<x.lvl;
   const cls=built?"done":going?"work":short||lack.length?"far":"open";
   const foot=built?`<span class="ok">Built</span>`:going?`<span class="ok">Builders in: ${Math.max(1,h.build.at-h.t)} ${p3?"quarters":"turns"} to go</span>`:short?`<span class="lack">Needs ${esc(HLAB[x.lvl])}</span>`:lack.length?`<span class="lack">Needs ${lack.map(n=>esc(HEXTRAS[n].n.toLowerCase())).join(", ")}</span>`:btn("extra:"+id,"Build · £"+x.cost,!h.build&&can(x.cost));
-  return `<div class="htile ${cls}">${hIcon(id)}<b>${esc(x.n)}</b><em>${esc(x.tag)}</em><small>${esc(x.d)}</small><div class="foot">${foot}</div></div>`};
+  return `<div class="htile ${cls}">${hIcon(id)}<b>${esc(x.n)}</b><em>${esc(x.tag)}</em><small>${esc(momFix(x.d))}</small><div class="foot">${foot}</div></div>`};
  if(!HINIT){HOPEN.add("g"+h.lvl);HINIT=true}
  const groups=HOMES.map((G,lv)=>{if(lv>h.lvl+1)return "";const ids=Object.keys(HEXTRAS).filter(id=>HEXTRAS[id].lvl===lv);if(!ids.length)return "";
   const built=ids.filter(hasX).length,k="g"+lv,ttl=lv===0?"At the cottage":lv<=h.lvl?"With "+esc(HLAB[lv]):"When you have "+esc(HLAB[lv]);
@@ -7060,6 +7060,8 @@ function homeAct(k){
  save();homeRefresh(msg);
 }
 // the house on the harbour plan: it is drawn small, in the same ink, and it grows as you build
+// once the old lady is dead, nobody is said to be sleeping in her bed
+const momFix=s=>!(S&&S.seen&&S.seen.f_mother)?s:s.replace("Your mother and Harriet may stay as long as they like, and will.","Harriet may stay as long as she likes, and will.").replace("Your mother is the first to occupy it, and has brought her own pillows.","Harriet is the first to occupy it, and has brought her own pillows.");
 function houseArt(h){
  const v=h.lvl,I="#4a3a28";
  const R=(x,y,w,hh,f,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${f}" stroke="${I}" stroke-width="${s||.7}"/>`;
@@ -7572,7 +7574,7 @@ function placeBody(id){
   if(id==="road")tools=`<button class="small" data-act="acc" data-k="open">London, the funds and ventures</button>`;
   if(PROPS[id]){const m=HMSG;HMSG="";const pb=(k,t,ok)=>`<button class="small" data-act="pacc" data-k="${k}" ${ok?"":"disabled"}>${t}</button>`;
    h=(m?`<p class="rec">${esc(m)}</p>`:"")+(acc().prop[id]?holdBlock(id,pb):marketBlock(id,pb))}
- }else if(id==="home")h+=`<p class="sub">Your mother and Harriet are at Alverstoke.</p>`;
+ }else if(id==="home")h+=`<p class="sub">${S.seen&&S.seen.f_mother?"Harriet is at Alverstoke.":"Your mother and Harriet are at Alverstoke."}</p>`;
  return (h||tools?"":"<p>Nothing to be done here this quarter.</p>")+h+(tools?`<div class="row">${tools}</div>`:"");
 }
 // the price of a thing is always known
