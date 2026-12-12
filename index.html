@@ -440,6 +440,12 @@ body{overflow-x:clip}
 .hmenu details.hgroup[open]>summary::before{transform:rotate(90deg)}
 .hmenu details.hgroup>summary span{flex:1}.hmenu details.hgroup>summary small{font:12px/1 Georgia,serif;opacity:.7;white-space:nowrap}
 .hmenu details.hgroup>.hgrid{margin-bottom:10px}
+@media (max-width:700px){
+ table.acc,table.acc tbody{display:block;width:100%;max-width:100%}
+ table.acc tr{display:flex;justify-content:space-between;align-items:baseline;gap:.8em}
+ table.acc td{display:block;min-width:0!important;max-width:62%;white-space:normal!important;overflow-wrap:anywhere}
+ table.acc td+td{text-align:right;border-left:0!important}
+}
 
 </style><script>if(/\.netlify\.app$/.test(location.hostname))document.documentElement.className+=" nl"</script></head><body><div class="wrap"><header><h1>Post and Flag<small>A sea officer’s life, entry by entry</small></h1><div id="chart"></div></header>
 <div class="grid" id="grid"><main id="main"></main><aside id="side"></aside></div></div>
@@ -10677,11 +10683,11 @@ function recordView(){
 }
 function track(){
  const two=part2(),three=part3();
- const N=three?32:two?17:36, t=!S?0:three?Math.max(0,Math.min(N,yr()-1795)):Math.min(S.turn,N), pts=[];
+ const N=three?41:two?17:36, t=!S?0:three?Math.max(0,Math.min(N,yr()-1795)):Math.min(S.turn,N), pts=[];
  for(let k=0;k<=N;k++){const x=30+k*(740/N),u=k*18/N;pts.push([x,48+Math.sin(u*1.15)*14+Math.sin(u*.47)*8])}
  const path=a=>a.map((p,k)=>(k?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
  let rh="";for(let a=0;a<32;a++){const r=a*Math.PI/16;rh+=`<line x1="760" y1="40" x2="${760+Math.cos(r)*900}" y2="${40+Math.sin(r)*900}"/>`}
- const years=three?[1795,1800,1805,1810,1815,1821,1827].map(y=>[y,y-1795]):two?[1792,1793,1794,1795,1796].map(y=>[y,y===1792?0:(y-1793)*4+2]):[1782,1783,1784,1785,1786,1787,1788,1789,1790].map(y=>[y,(y-1782)*4]);
+ const years=three?[1795,1800,1805,1810,1815,1820,1825,1830,1835].map(y=>[y,y-1795]):two?[1792,1793,1794,1795,1796].map(y=>[y,y===1792?0:(y-1793)*4+2]):[1782,1783,1784,1785,1786,1787,1788,1789,1790].map(y=>[y,(y-1782)*4]);
  const marks=years.map(([y,k])=>`<text x="${30+k*(740/N)}" y="92">${y}</text>`).join("");
  $("chart").innerHTML=`<svg viewBox="0 0 800 100" role="img" aria-label="Your track through the years"><g class="rhumb">${rh}</g>
  <path class="ahead" d="${path(pts)}"/><path class="sailed" d="${path(pts.slice(0,t+1))}"/>
