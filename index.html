@@ -10799,6 +10799,9 @@ function likely(o){if(o.risk){const pc=Math.round(odds(o.risk)*100);return `<spa
 function standing(){const i=S.i+S.r/4;return i>=90?"Powerful friends":i>=68?"Well befriended":i>=45?"Some friends":"Few friends"}
 
 function condText(c){return [c.hurt?`You are laid up: no work aloft or in boats for the next ${c.hurt*2} quarters.`:"",c.cloud?`You are out of favour: new interest counts for half for the next ${c.cloud*2} quarters.`:""].filter(Boolean).join(" ")}
+// as a lieutenant the sure way at sea is to lead it yourself, and the price is a wound
+const leadBar=()=>S.cond&&S.cond.hurt?"you are laid up":"";
+const leadButton=k=>`<button class="byfav byfav-press" data-act="lead" data-k="${k}"${leadBar()?" disabled":""}>Lead it yourself, whatever it costs: make it certain</button>`;
 // a favour buys a shore matter, never an action at sea
 const navalScene=(sc,T)=>S.part<3&&!!(sc.incident||(sc.map&&sc.map!=="portsmouth")||(!sc.map&&/^HM /.test(T.ship||"")&&T.map&&T.map!=="portsmouth"));
 // a small chart of where you are, shown under a picture when the place matters
@@ -10935,7 +10938,7 @@ function turnView(){
  const sc=T.scenes[S.step-1];
  const body=sc.b.map(par=>{if(typeof par==="function")return `<p>${fill(par(S))}</p>`;const m=par.match(/^\{(anne|verrall|cert)\}$/);return `<p>${m?esc(DYN[m[1]](S)):fill(par)}</p>`}).join("");
  render(`${pic(sc.art||sc.h)?pic(sc.art||sc.h)+inset(sc,T):chart(sc.map||T.map,sc.incident)}${kicker}${sc.incident?'<p class="alarm">An incident</p>':""}<h2>${esc(heading(sc))}</h2>${body}${sc.rec?`<p class="rec">From the record: ${esc(sc.rec)}</p>`:""}
- <div class="choices">${sc.o.map((o,k)=>{const short=x=>!sc.incident&&!x.risk&&x.fx.p<0&&S.p<-x.fx.p,poor=short(o)&&!sc.o.every(short);return `<button class="choice" data-act="pick" data-k="${k}" ${poor||unmet(o)?"disabled":""}><span>${fill(o.t)}</span><small>${preview(o)}${poor?' <em>(you cannot afford this)</em>':""}${unmet(o)?' <em>('+(o.need&&"favours" in o.need?"nobody owes you one":o.need&&"i" in o.need?"you have too little standing":o.need&&"capPlan" in o.need?"you have no plan for it":"not yet within your skill")+')</em>':""}</small></button>${o.risk&&navalRisk(o)?pressButton(k):o.risk&&favours()&&!navalScene(sc,T)?`<button class="byfav" data-act="fav" data-k="${k}">Call in a favour: make it certain ${favDots(favours())}</button>`:""}`}).join("")}${pressNote(sc)}</div>`,(S.entry||0)+1);
+ <div class="choices">${sc.o.map((o,k)=>{const short=x=>!sc.incident&&!x.risk&&x.fx.p<0&&S.p<-x.fx.p,poor=short(o)&&!sc.o.every(short);return `<button class="choice" data-act="pick" data-k="${k}" ${poor||unmet(o)?"disabled":""}><span>${fill(o.t)}</span><small>${preview(o)}${poor?' <em>(you cannot afford this)</em>':""}${unmet(o)?' <em>('+(o.need&&"favours" in o.need?"nobody owes you one":o.need&&"i" in o.need?"you have too little standing":o.need&&"capPlan" in o.need?"you have no plan for it":"not yet within your skill")+')</em>':""}</small></button>${o.risk&&navalRisk(o)?pressButton(k):o.risk&&navalScene(sc,T)?leadButton(k):o.risk&&favours()?`<button class="byfav" data-act="fav" data-k="${k}">Call in a favour: make it certain ${favDots(favours())}</button>`:""}`}).join("")}${pressNote(sc)}${sc.o.some(o=>o.risk)&&navalScene(sc,T)?`<p class="presswhy">${leadBar()?"Lead it yourself? You are laid up.":"To lead it yourself would make it sure, and you would be hit for it. A wound is not always survived."}</p>`:""}</div>`,(S.entry||0)+1);
 }
 const plateOf=(id,alt)=>`<img src="pic-${id}.jpg" alt="${alt}" style="display:block;width:100%;max-width:100%;height:auto;margin:.8rem 0">`;
 // once there is a family old enough to listen, they are shown reading the news at home
@@ -10947,10 +10950,12 @@ function pick(k,fav){const o0=((turns()[S.turn]||{}).scenes||[])[S.step-1];SRC=!
 function pick0(k,fav){
  const sc=turns()[S.turn].scenes[S.step-1],o=sc.o[k];let fx=o.fx,text=o.after,cond=o.cond;
  if(fav==="press"){if(!o.risk||pressBar())return;S.men=Math.max(0,S.men-15);shipAdd({hull:-18});S.pressUntil=S.q+3;S.pressN=(S.pressN||0)+1}
+ else if(fav==="lead"){if(!o.risk||leadBar())return}
  else if(fav){if(!o.risk||!favours()||navalScene(sc,turns()[S.turn]))return;S.favours--}
  let then=null;
  if(o.risk){const r=fav||Math.random()<odds(o.risk)?o.risk.good:o.risk.bad;fx=r[0];text=r[1];cond=r[2];then=r[3]}
  const went=!o.risk||fx===o.risk.good[0];
+ if(fav==="lead"){text=(text?text+" ":"")+"You lead it yourself, in the front of it, and it is done. "+wound();S.cond=S.cond||{};S.cond.hurt=Math.max(S.cond.hurt||0,4)}
  if(fav==="press")text=(text?text+" ":"")+"You get it by driving her and her people past what they should be asked, and the muster-book will show what it cost.";
  // a failure costs more the less equal you were to it, and less the better you were
  if(o.risk&&!went&&o.risk.sk&&fx){const st=S[o.risk.sk]||0,m=st<55?1.3:st>=80?.75:1;if(m!==1){fx=Object.assign({},fx);for(const q of ["men","r","h","i","s","c","n"])if(fx[q]<0)fx[q]=Math.min(-1,Math.round(fx[q]*m))}}
@@ -11107,7 +11112,7 @@ document.addEventListener("click",e=>{
  else if(a==="level"||a==="trait")setupAct(a,b.dataset.k);
  else if(a==="begin")begin();
  else if(a==="fav")pick(k,true);
- else if(a==="press")pick(k,"press");
+ else if(a==="press")pick(k,"press");else if(a==="lead")pick(k,"lead");
  else if(a==="peril")perilAct(b.dataset.k);
  else if(a==="court")courtAct(b.dataset.k);
  else if(a==="verdict")turnView();
