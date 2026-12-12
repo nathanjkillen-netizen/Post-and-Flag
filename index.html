@@ -4864,7 +4864,7 @@ FM("x_money","both",0,0,both(21,40),"Equal shares",["You are drawing your will. 
  O("Equal shares",{h:10,r:3},"He says that it is right before you can ask him.",{flag:"will_equal"}),
  O("The larger share to her",{h:8},"“I was going to suggest it,” says your son, bravely.",{flag:"will_equal"}),
  O("The custom: the larger share to him",{h:-8,i:3},"She reads the draft, corrects the arithmetic and hands it back.")],{art:"cabin"});
-FM("x_table","both",0,0,both(22,45),"All at one table",["By an accident of leave, weather and a broken axle, every one of them is at your table on the same evening, for the first time in seven years."],[
+FM("x_table","both",0,0,both(22,45),"All at one table",[S=>"By an accident of leave, weather and a broken axle, "+(S.flags.married?"your wife, Edward and Frances":"Edward and Frances")+" are all at your table on the same evening, for the first time in seven years."],[
  O("Say nothing and watch them",{h:16},"They quarrel about the salt. You would not change a word."),
  O("Stand up and give a toast",{h:10,m:5},"You get as far as absent friends, and discover that for once there are none at home to be absent, and cannot go on.")],{art:"garden"});
 FM("x_girlnews","both",0,0,()=>dauIs()&&age(dauBorn())>=20&&sonIs()&&navy()&&age(sonBorn())>=17,"She hears first",["News of an action on your son’s station reaches the house while you are away. It is Frances who reads the list to her mother, having first read it through to herself."],[
