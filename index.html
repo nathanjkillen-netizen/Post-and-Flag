@@ -10333,14 +10333,14 @@ function balanceScenes(){
  if(__bal)return;__bal=1;
  const norm=h=>String(h||"").replace(/’/g,"'");
  const pools=[...Object.values(EVENT),...Object.values(MPOOL),...Object.values(LPOOL),...Object.values(ARC),...TURNS.flatMap(T=>T.scenes||[]),...TURNS2.flatMap(T=>T.scenes||[])];
- const seen=new Set();
+ const seen=new Set(),done=new WeakSet();
  for(const s of pools){
   if(!s||seen.has(s)||!s.o||s.o.length<2)continue;seen.add(s);
   const list=BALDATA[norm(s.h)];if(!list)continue;
   for(const L of list){
    if(L.q&&!(s.o[0]&&String(s.o[0].t).startsWith(L.q)))continue;
    for(const [i,d,txt] of L.e){
-    const o=s.o[i];if(!o||o.risk)continue;
+    const o=s.o[i];if(!o||o.risk||done.has(o))continue;done.add(o);
     const fx=Object.assign({},o.fx||{});
     for(const k in d)fx[k]=(fx[k]||0)+d[k];
     o.fx=fx;
