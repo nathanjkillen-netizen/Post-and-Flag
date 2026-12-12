@@ -10668,10 +10668,10 @@ for(const [id,stage,h,text,opts] of RIVALS){
  const key="rv_"+id+"_"+stage;
  const body=[text,rivMood(id)];
  const os=opts.map(([t,fx,res,d,why])=>O(t,fx,res,{do:()=>regAdd(id,d,why)}));
- EVENT[key]=sc(h,body,os,{rich:true,map:"portsmouth",art:RIVART[stage],key:h});
+ EVENT[key]=sc(h,body,os,{rich:true,map:"portsmouth",key:h});
  if(stage==="mid"||stage==="lt"){
   const P=stage==="mid"?1:2,rng={verrall:stage==="mid"?[6,16]:[2,6],dashwood:stage==="mid"?[12,24]:[6,10],sleath:stage==="mid"?[20,32]:[10,15]}[id];
-  A(key,P,rng[0],rng[1],()=>!RIVBROKE[id](),h,body,os,{must:true,key:h,art:RIVART[stage],at:null});
+  A(key,P,rng[0],rng[1],()=>!RIVBROKE[id](),h,body,os,{must:true,key:h,at:null});
  }
 }
 // in the command years, one rival in about three turns, never two in ten quarters
