@@ -431,6 +431,16 @@ body{overflow-x:clip}
 /* Netlify free-plan badge: leave room beneath the bottom bar */
 @media (max-width:700px){html.nl .log>div.acts{width:calc(100% - 196px);min-height:50px;flex-wrap:wrap;align-content:center;margin-top:0}html.nl #side .acts button.plain{flex:1 1 28%}}
 
+/* the house: each level's improvements fold away */
+.hmenu details.hgroup{margin:6px 0;border-top:1px solid rgba(110,85,45,.35)}
+.hmenu details.hgroup:last-of-type{border-bottom:1px solid rgba(110,85,45,.35)}
+.hmenu details.hgroup>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 2px;font:italic 17px/1.3 Fell,serif}
+.hmenu details.hgroup>summary::-webkit-details-marker{display:none}
+.hmenu details.hgroup>summary::before{content:"\25B8";margin-right:8px;color:var(--ink);font-style:normal;transition:transform .15s}
+.hmenu details.hgroup[open]>summary::before{transform:rotate(90deg)}
+.hmenu details.hgroup>summary span{flex:1}.hmenu details.hgroup>summary small{font:12px/1 Georgia,serif;opacity:.7;white-space:nowrap}
+.hmenu details.hgroup>.hgrid{margin-bottom:10px}
+
 </style><script>if(/\.netlify\.app$/.test(location.hostname))document.documentElement.className+=" nl"</script></head><body><div class="wrap"><header><h1>Post and Flag<small>A sea officer’s life, entry by entry</small></h1><div id="chart"></div></header>
 <div class="grid" id="grid"><main id="main"></main><aside id="side"></aside></div></div>
 <script>
@@ -3412,11 +3422,11 @@ kid("k_grown",()=>age(dauBorn())>=18&&age(dauBorn())<=33,"Frances decides",[()=>
 delete KIDS.k_grown;
 // no son of your own: Harriet's boy
 const nephew=()=>!S.flags.married&&!sonBorn()&&!S.flags.har_school;
-kid("k_will",()=>nephew()&&yr()>=1798&&yr()<=1806,"Harriet’s boy","Harriet’s son Will is eight, quick and under her feet. She cannot afford the school she wants for him, and will not ask.",[
+kid("k_will",()=>nephew()&&yr()>=1808&&yr()<=1813,"Harriet’s boy","Harriet’s son Will is eight, quick and under her feet. She cannot afford the school she wants for him, and will not ask.",[
  O("Pay for his schooling without being asked",{h:12,p:-600},"He is to have mathematics and a clean collar. She cries, and then is cross with you for noticing.",{flag:"will_school"}),
  O("Promise him a berth when he is older",{h:6,m:4},"He makes you swear to it on your sword.",{flag:"will_sea"}),
  O("Send a present and your love",{h:-4,p:-40},"A model brig. It is much admired.")]);
-kid("k_will2",()=>nephew()&&S.seen.k_will&&yr()>=1805&&yr()<=1818,"Will grown",[()=>S.flags.will_school?"Will has done so well that his master speaks of Cambridge.":"Will is sixteen and wants to go to sea, with or without anybody’s help."],[
+kid("k_will2",()=>nephew()&&S.seen.k_will&&yr()>=1816&&yr()<=1826,"Will grown",[()=>S.flags.will_school?"Will has done so well that his master speaks of Cambridge.":"Will is sixteen and wants to go to sea, with or without anybody’s help."],[
  O("Take him up as your own",{h:12,r:3,p:-700},"Wherever he goes he tells people whose nephew he is. You find that you do not mind."),
  O("Give him a letter and a guinea and a half",{h:4,m:6,p:-31},"It was enough once.")]);
 // the young gentlemen and boys in your own ship
@@ -5404,7 +5414,7 @@ function nextFriend(){
  }else{
    const c=CHAPTERS.find(c=>!seen(c[0]));if(c&&yr()>=c[1])return give(c[0]);
  }
- if(Math.random()<.5){const l=["i1","i2","i3","i4","i5"].filter(k=>!seen(k)&&can(fk_(k))&&opted(fk_(k),.65));if(l.length)return give(l[Math.floor(Math.random()*l.length)])}
+ if(Math.random()<.6){const l=["i1","i2","i3","i4","i5","i6","i7","i8","i9","i10"].filter(k=>!seen(k)&&can(fk_(k))&&opted(fk_(k),.65));if(l.length)return give(l[Math.floor(Math.random()*l.length)])}
  return null;
 }
 // nobody strikes his flag with that still unsaid
@@ -6329,6 +6339,90 @@ for(const a of ARC)if(/^(mar|mas)_/.test(a.k))a.friend=true;
 for(const k in EVENT)if(/^fr_(mar|mas)_/.test(k))for(const o of EVENT[k].o)if(o.fx&&o.fx.risk){o.risk=o.fx.risk;o.fx={};if(o.after&&typeof o.after==="object"){Object.assign(o,o.after);delete o.after}}
 wneed("s","fr_mar_late fr_mar_c1 fr_mar_c2 fr_mar_c3 fr_mar_c4 fr_mar_i1 fr_mar_i2 fr_mar_i3 fr_mar_i4 fr_mas_late fr_mas_c1 fr_mas_c2 fr_mas_c3 fr_mas_c4 fr_mas_i1 fr_mas_i2 fr_mas_i3 fr_mas_i4 fr_mas_i5");
 wneed("p","fr_mar_back fr_mar_f3 fr_mar_i5 fr_mas_back fr_mas_f3");
+// ---- more of what happens with a friend: five further incidents for each, drawn with the rest ----
+FS("lov","i6","The flute in the cable tier",["Mr Lovibond plays the flute in the cable tier after the last bell, where he believes nobody can hear. Forty men can. The boatswain has come to you, with his hat in both hands, to say that he does not wish it stopped."],[
+ O("Say nothing, and keep away from the hatch",{men:7,h:3},"It goes on all that winter. The men never mention it, and he never learns that they know, and the ship is quieter for it."),
+ O("Tell him, gently, that he has an audience",{h:4,m:4},"He is mortified for a day. On the second night he plays the same tune a little better, and does not close the hatch.")],"cabin");
+FS("lov","i7","A comet, or a lantern",["Mr Lovibond has found a comet. He has found it in the north-east, low, with a tail, and has been up the mizzen shrouds twice to be sure. He asks you to write to the Royal Society."],[
+ O("Look through the glass first",{r:4,n:3},"It is the masthead lantern of a Danish brig, seen through a smear on the lens. He takes it with great dignity, and is sad until supper, and then asks the Dane’s name for his notes."),
+ O("Write the letter, and let him be wrong in London",{c:-2,h:5},"The Society replies, very civilly, that it will be glad to hear again from Mr Lovibond. He has it framed.")],"quarterdeck");
+FS("lov","i8","He falls in",["Mr Lovibond, who cannot swim, has stepped from the boat’s gunwale in the roads in the belief that the jetty was nearer. He is now holding on to an oar with one hand and his Prayer Book with the other, and shows no sign of preferring either."],[
+ O("Go in after him",{h:6,men:5,s:-1},"You have both a cold and a story to tell. He tells it for years, and in his version you swim a good deal better."),
+ O("Have the boat’s crew take him out",{c:3,s:2},"He is out in two minutes, quite composed, and wishes to know whether the book may be dried before service.")],"quarterdeck");
+FS("lov","i9","A very long service",["The funeral of a topman is to be read in a rising sea. Mr Lovibond has prepared an address, and the captain has sent word that it is to be the service and no more. The boatswain’s mates are holding on to the grating."],[
+ O("Tell him the captain’s wish, before it begins",{c:4,men:2},"He shortens it, with a pained face. It is a good deal better short, and in the evening he says so himself."),
+ O("Let him say what he has prepared",{men:6,h:-2},"It is long and the men are soaked. When the grating goes, nobody moves, and nobody forgets the words.")],"quarterdeck");
+FS("lov","i10","The collection",["Mr Lovibond has been collecting for the widow of a Lascar who died in the hospital at Calcutta. He has begun with the wardroom, by reading out each officer’s name, slowly, from a list."],[
+ O("Give your guinea at once",{r:5,p:-20,h:3},"The others follow, one by one, in the order of their seniority. He thanks each of them by name."),
+ O("Ask who the woman was",{r:3,m:3},"He tells you. She had walked from Madras with a child, and he had it from a letter. He has told this story eleven times today and tells it a twelfth with the same care.")],"cabin");
+
+FS("gil","i6","Lemon juice",["Dr Gillies has put a cask of lemon juice in the sick berth without an order, and is serving it out to men with sore gums. The purser has been to you twice. “It is a matter of the accounts, sir,” says he, “and of precedent.”"],[
+ O("Back the surgeon, and write to the Board",{r:5,men:6},"The Board replies in four months. By then there is no scurvy in the ship, and the answer is of antiquarian interest."),
+ O("Make the purser enter it, quietly",{c:4,i:2},"It is entered under Candles. Gillies says it is a lie. You say it is accounts. He says that he fails to see the distinction.")],"cabin");
+FS("gil","i7","The pressed man",["A landsman has been brought from a Dartmouth coaster with a chest like a bellows and a wife in the boat. Dr Gillies says he will be dead before the Rock. The first lieutenant says he is a seaman, and that the ship is short."],[
+ O("Send him back, on the surgeon’s certificate",{men:8,i:-3},"The first lieutenant is displeased. The man’s wife writes to you twice a year, and the second letter is a christening."),
+ O("Keep him, and put him in the sick berth as loblolly boy",{c:3,men:3},"He is the best loblolly boy in the Navy. He dies, in the end, in his bed at Dartmouth, aged seventy.")],"cabin");
+FS("gil","i8","A skull",["A seaman has been drowned and lies on a grating. Dr Gillies would like to take the head, which is remarkable, to Edinburgh. The ship’s company have views, which have been put to you by the cooper, at the door, with his arms folded."],[
+ O("Refuse, and see the man buried whole",{men:7,r:3},"The surgeon is silent for the length of the funeral. Afterwards he says, “That was right. I dislike that it was right.”"),
+ O("Allow it, if the man’s mess agree",{n:4,men:-3},"They do not agree. Gillies draws the head instead, for two hours, in a very small hand, and gives you the drawing.")],"cabin");
+FS("gil","i9","A rare moss",["Dr Gillies has found a moss on a prize’s rotten bulwark that he says is new to science, and wishes the prize kept an hour at anchor while he takes it off. Your orders are to see her in before dark."],[
+ O("Give him the hour",{h:4,m:4,c:-2},"He takes a scrap, and a bit of the wood, and comes back in the boat looking like a child with an orange. The prize is in at dusk, just."),
+ O("Tell him that the prize is the King’s",{c:5,i:2},"“Aye, and the moss is nobody’s,” says he. He sulks until Gibraltar, and then lets you off with a drawing.")],"cabin");
+FS("gil","i10","A letter to the newspaper",["A letter signed A Naval Surgeon has appeared in a London paper. It says things about the Sick and Hurt Board that the Board will find hard to forgive. Every officer in the ship knows who wrote it, and the surgeon looks at you over his spectacles."],[
+ O("Say that you have not seen it",{r:2,h:3},"“Very wise,” says he. “It would be a sad thing to see.” He writes a second letter that evening, in a different hand."),
+ O("Tell him that the Board will find him out",{c:6,i:3},"“I hope so,” says he. “It is the only way they will read it.”")],"cabin");
+
+FS("sal","i6","Aunt number three",["A letter has come for Mr Sallis from Lisbon. He reads it twice, and puts it away squarely in his coat. “One of my aunts,” says he, “has sent a case of port, by the next packet. She asks that it should reach a friend of hers in Gibraltar. She does not say what friend.”"],[
+ O("Carry it, and ask no questions",{m:4,h:3,c:-2},"The friend is a widow of ninety with a taste for ordinary life. She gives you tea and a seed cake, and a note for Mr Sallis, which he reads with an expression you cannot place."),
+ O("Ask what the case contains",{n:4,c:3},"“Port,” says he. He looks at you, with real curiosity. “Mostly.”")],"cabin");
+FS("sal","i7","Eight pounds of cheese",["Mr Sallis has found, in the purser’s books, an error of eight pounds of cheese. It is a very small error. He mentions that it recurs every quarter, and that the purser is an acquaintance of yours."],[
+ O("Speak to the purser yourself",{r:4,c:3},"The purser is honestly shocked, and honestly guilty, and the sum is made up from his own pocket. He sends you a cheese at Christmas, which you do not eat."),
+ O("Tell Sallis to leave it, for the present",{i:3,r:-2},"“Of course,” says he, and the matter goes into a drawer, where all of the things he has found go until they are wanted.")],"cabin");
+FS("sal","i8","A pass that was not signed",["A boat has come off from the shore with a pass, signed in the captain’s name, which Mr Sallis says the captain did not write. He says it as a man might remark that it is raining. The officer of the watch looks to you."],[
+ O("Hold the boat and send for the captain",{c:5,r:3},"The captain is annoyed to be woken and more annoyed to be right. By morning the matter is in the governor’s hands."),
+ O("Let the boat go, and watch where it lands",{n:5,i:3},"It lands at the wrong stairs. Mr Sallis writes down which, and you are never told what came of it.")],"quarterdeck");
+FS("sal","i9","What the letter does not say",["A Spanish packet has been taken with her mails. Mr Sallis has read the whole bag in a night, and says that there is nothing in it, and that the nothing is very interesting. He will explain, if you wish, but only to you."],[
+ O("Hear him out, with the door shut",{n:6,h:3},"A mild letter about a daughter’s wedding names the same merchant three times, and the merchant is not named in the fourth. By next week the squadron knows where a convoy will not be."),
+ O("Tell him to put it in a report",{c:4,r:2},"He writes eleven pages, and the report is read, and filed. “It is what reports are for,” says he, with a very small smile.")],"cabin");
+FS("sal","i10","A better place",["An agent in the City has offered Mr Sallis three times his pay, a clerk’s stool and a house in Bloomsbury. He has told you at once, without being asked, and has laid the letter flat on your table. He wants, he says, to be given an opinion."],[
+ O("Tell him to take it",{r:6,h:-3},"He thanks you, and looks, for the first time in your acquaintance, uncertain. In the morning he tells you that he has declined it."),
+ O("Tell him that you will not be able to spare him",{h:5,m:2},"“That is a very bad reason,” says he. He folds the letter into four, and puts it in the stove.")],"cabin");
+
+FS("mar","i6","Singing at Divisions",["Captain Hartigan wishes to sing the marine hymn at Sunday divisions, in Irish. The chaplain has no objection. The first lieutenant has an objection that he has not found a way of putting."],[
+ O("Let him sing it",{men:6,m:4},"Sixty marines hold their breath, and then roll it out. The seamen along the gangway take their hats off without being told."),
+ O("Ask for the English one, this once",{c:4,men:-2},"He sings it in English, with much dignity, and so very slowly that the whole of Divisions goes cold.")],"quarterdeck");
+FS("mar","i7","A horse",["Captain Hartigan has bought a horse. He has bought it at Gibraltar, from an Arab, on credit, and has had it swayed aboard in a sling. It is standing in the waist, shaking, with a sentry on either side and a look of deep reproach."],[
+ O("Find it a place in the launch",{m:5,h:3},"It lives there four months, and is the most popular officer in the ship. He sells it, with tears, at Port Mahon, for twice what he gave."),
+ O("Order it put ashore at once",{c:5,men:-2},"It goes ashore in the same sling. Hartigan stands at the rail, and the horse looks back, in the same attitude as before.")],"quarterdeck");
+FS("mar","i8","Pitch-and-toss",["The marine sergeants are pitching halfpence behind the boats, for stakes that have grown. Captain Hartigan, who is not of the party, is standing at the edge, looking at the pennies with an expression you know too well."],[
+ O("Stop it, and take him below",{c:5,r:4},"He comes quietly, looking back once. At supper he is very good company, and thanks you with the whole of his Irish heart."),
+ O("Let them play to the end of the watch",{m:5,men:3,r:-3},"Hartigan wins four shillings and loses them again. The sergeants salute the pair of you with great seriousness.")],"cards");
+FS("mar","i9","A letter to a lady",["Captain Hartigan is writing to a lady in Cork, and has stopped at the second line. He wishes you to read it. The sentiments are admirable. The spelling is a trial to the eyes."],[
+ O("Correct the spelling, and say nothing",{h:3,r:3},"She never learns of it, and says in her reply that his hand is the most elegant she has seen. He is much moved, and puts her letter in his hat."),
+ O("Tell him it is the better for it",{m:4,h:4},"It goes as it is. She marries a corn merchant in the spring. He writes to her again, without remarking on it, and you read this one too.")],"cabin");
+FS("mar","i10","The pistol",["A pistol has gone off in the gunroom. It was Captain Hartigan’s. It was, he explains, entirely clean and unloaded, and has made a hole through the surgeon’s second-best hat and the bulkhead behind. The surgeon is looking at the hat."],[
+ O("Order an inquiry",{c:5,r:3},"There is an inquiry. The finding is that the pistol was loaded. Hartigan sends the surgeon a new hat from Valletta, with a bottle in it."),
+ O("Laugh, and send for a glazier",{m:6,men:2,c:-2},"Everyone laughs, including the surgeon, after a moment. The hat hangs in the gunroom for the rest of the commission.")],"gunroom");
+
+FS("mas","i6","St Elmo",["There is fire on the mastheads, blue and quiet, in the middle of a black night. The foretopmen have come down the shrouds faster than they went up. Mr Tregarthen is looking up at it with his hands behind his back."],[
+ O("Ask him what it means",{n:4,s:3},"“Nothing, sir. It is the air, and the iron, and it has gone by morning.” He says it so calmly that the men go back aloft."),
+ O("Send the men up to see it for themselves",{men:6,s:2},"They stand at the mastheads in a ring and look at it. They will not be afraid of it again, and tell the story for the rest of their lives.")],"quarterdeck");
+FS("mas","i7","A parcel from Falmouth",["Mr Tregarthen has received a parcel from his wife. It holds a Cornish pasty, a pair of stockings and a letter, which he is not reading. The ship’s boy has been standing by his chair for some time, and he has not said anything."],[
+ O("Say nothing, and see how it ends",{h:5,m:3},"He gives the boy half of the pasty, without a word, and the boy goes away with it as though it were the King’s dispatch."),
+ O("Ask him about his wife",{h:4,r:2},"He tells you in four sentences. It is the most that he has said in a year, and is, you think, more than he meant.")],"cabin");
+FS("mas","i8","The pilot",["A pilot has come aboard at the roadstead who is plainly drunk and quite certain. Mr Tregarthen stands beside him at the con and says nothing, with his lips folded in a way that you have learned to watch for."],[
+ O("Take the con yourself, and ask for the master’s advice",{s:5,n:3,c:2},"“Larboard a point, sir,” says he, in a voice like a drawer shutting. You are clear of the shoal by a cable’s length, and no one says a word."),
+ O("Back the pilot, since he is paid for it",{c:4,s:-3},"The pilot takes her in, by luck, and the master goes below. He does not come to the table for three days.")],"quarterdeck");
+FS("mas","i9","His own chart",["Mr Tregarthen has drawn a chart of a bay on the north coast of Cornwall, from memory, in ink, on a sheet of paper that he has been at for three winters. It is exact, and very beautiful, and he wishes you to say what it is for."],[
+ O("Send it to the Hydrographer",{n:6,r:3},"It is engraved, without a name. In the next edition of the Channel pilot a certain bay is, for the first time, accurate."),
+ O("Tell him it is for him",{h:5,m:3},"“I thought as much,” says he. It is framed above his cot, and is the first thing that he looks at each morning.")],"cabin");
+FS("mas","i10","Fog",["It is the thickest fog you have known, and there are three more sail within hail that you cannot see. Mr Tregarthen has told the ship’s fiddler to play, and to go on, and to play something that carries."],[
+ O("Back him, and add the bell",{s:5,n:4},"The fiddler plays reels for six hours. Two ships answer, one with a drum, and all four clear each other in the dark."),
+ O("Tell him it will bring the French on you",{c:5,s:-2},"The fiddler stops. There is a long silence, and then the bowsprit of a collier comes out of the fog, very slowly, like a thought.")],"quarterdeck");
+
+// the ship is the place for these; the rest could be anywhere
+wneed("s","fr_lov_i6 fr_lov_i8 fr_lov_i9 fr_gil_i6 fr_gil_i9 fr_sal_i8 fr_mar_i6 fr_mar_i7 fr_mar_i8 fr_mar_i10 fr_mas_i6 fr_mas_i8 fr_mas_i10 fr_lov_i7 fr_gil_i7 fr_sal_i9");
+for(const k in EVENT)if(/^fr_(lov|gil|sal)_i(6|7|8|9|10)$/.test(k))EVENT[k].friend=true;
 
 // Ministries and commands, a seat for a reformer, arguments with your children, and the years after you strike your flag.
 
@@ -6847,6 +6941,8 @@ function houseScene(h){
  const vb=h.lvl<=1?"-62 -36 124 52":h.lvl===2?"-78 -44 156 62":"-104 -58 208 84";
  return `<svg class="hscene" viewBox="${vb}" role="img" aria-label="${esc(HOMES[h.lvl].n)}"><rect x="-100" y="-68" width="200" height="92" fill="#f1e6c6"/><rect x="-100" y="-68" width="200" height="40" fill="#e3dcc0" opacity=".6"/><circle cx="46" cy="-34" r="6" fill="#e9c97a" opacity=".7"/><path d="M-100,-14q30,-24 62,-12t60,-6q40,-14 78,4v24h-200z" fill="#c4c996" opacity=".8"/><path d="M-100,2h200v22h-200z" fill="#cfd29a"/><path d="M-100,2h200" stroke="#7a6a45" stroke-width=".5"/><g transform="translate(0,2)">${houseArt(h)}</g></svg>`;
 }
+const HOPEN=new Set();let HINIT=false;
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.hk){if(d.open)HOPEN.add(d.dataset.hk);else HOPEN.delete(d.dataset.hk)}},true);
 function houseMenu(msg){
  const h=home(),H=HOMES[h.lvl],p3=part3(),u=p3?"quarter":"turn",can=x=>S.p>=L(x),nx=nextLevel(),exp=p3?HEXPECT[Math.min(3,S.rank||0)]:0;
  const btn=(k,t,ok,on)=>`<button class="small ${on===true?"on":on===false?"plain":""}" data-act="home" data-k="${k}" ${ok?"":"disabled"} ${on?'aria-pressed="true"':""}>${on?"✓ ":""}${t}</button>`;
@@ -6860,8 +6956,10 @@ function houseMenu(msg){
   const cls=built?"done":going?"work":short||lack.length?"far":"open";
   const foot=built?`<span class="ok">Built</span>`:going?`<span class="ok">Builders in: ${Math.max(1,h.build.at-h.t)} ${p3?"quarters":"turns"} to go</span>`:short?`<span class="lack">Needs ${esc(HLAB[x.lvl])}</span>`:lack.length?`<span class="lack">Needs ${lack.map(n=>esc(HEXTRAS[n].n.toLowerCase())).join(", ")}</span>`:btn("extra:"+id,"Build · £"+x.cost,!h.build&&can(x.cost));
   return `<div class="htile ${cls}">${hIcon(id)}<b>${esc(x.n)}</b><em>${esc(x.tag)}</em><small>${esc(x.d)}</small><div class="foot">${foot}</div></div>`};
+ if(!HINIT){HOPEN.add("g"+h.lvl);HINIT=true}
  const groups=HOMES.map((G,lv)=>{if(lv>h.lvl+1)return "";const ids=Object.keys(HEXTRAS).filter(id=>HEXTRAS[id].lvl===lv);if(!ids.length)return "";
-  return `<h5>${lv===0?"At the cottage":lv<=h.lvl?"With "+esc(HLAB[lv]):"When you have "+esc(HLAB[lv])}</h5><div class="hgrid${lv>h.lvl?" ahead":""}">${ids.map(tile).join("")}</div>`}).join("");
+  const built=ids.filter(hasX).length,k="g"+lv,ttl=lv===0?"At the cottage":lv<=h.lvl?"With "+esc(HLAB[lv]):"When you have "+esc(HLAB[lv]);
+  return `<details class="hgroup" data-hk="${k}"${HOPEN.has(k)?" open":""}><summary><span>${ttl}</span><small>${built} of ${ids.length} built</small></summary><div class="hgrid${lv>h.lvl?" ahead":""}">${ids.map(tile).join("")}</div></details>`}).join("");
  const why=nx&&!nx.ok?(nx.n===2?"No bank will lend on a lieutenant’s expectations: look again when you have a ship.":nx.n===3?"A post-captain’s house, and not before.":"The seat of a flag officer, and not before."):"";
  const enlarge=nx?`<div class="hnext"><h4>${esc(nx.H.n)}</h4><p>${esc(nx.H.d)}</p><p class="small">£${nx.H.cost}, and ${nx.H.turns} ${p3?"quarters":"turns"} of builders.${why?" "+esc(why):""}</p><div class="row">${btn("build:"+nx.n,"Enlarge · £"+nx.H.cost,nx.ok&&!h.build&&can(nx.H.cost))}</div></div>`:`<p class="small">There is nothing larger to build. The rest is the upkeep.</p>`;
  const down=h.lvl>0?`<div class="row">${btn("down","Sell the new work and go back to "+HOMES[h.lvl-1].n.toLowerCase()+" (£"+Math.round(H.cost/2)+" back)",!h.build,false)}</div>`:"";
@@ -9610,7 +9708,7 @@ HW("har_l_tuff",1799,1830,()=>F("har_tuff"),"Mr Tuffnell’s malt",
  [O("Lend it, and burn the terms",{h:8,p:-400},"The money comes back in two years with the five per cent and a sack of barley. Harriet’s letter that day runs to six lines."),
   O("Give her half and call it a wedding present, late",{h:12,p:-200},"Mr Tuffnell sends a cask of porter which tastes of malt, and a note of the greatest dignity."),
   O("Advise the sale of the maltings",{h:-3,i:2},"He sells at a loss, and takes a better business in the corn trade. Harriet remarks that you are quite right and she is sorry.")]);
-HW("har_l_nephew",1802,1830,()=>F("har_wed_ned")||F("har_tuff"),"Harriet’s boy",
+HW("har_l_nephew",1814,1832,()=>F("har_wed_ned")||F("har_tuff"),"Harriet’s boy",
  ["Harriet’s eldest boy is fourteen and wishes to go to sea. Harriet writes that she cannot stop it, and that she wishes you to take him, or to see he is taken by somebody who will not teach him to swear.","The boy has added a postscript. It says only that he can already box the compass."],
  [O("Take him yourself as a volunteer",{h:6,men:2,m:2,p:-40},"He is sick for a week and grins for the rest of the commission. Harriet writes that he has a very good sea-chest, and that you are not to fuss him."),
   O("Place him with a friend who will not coddle him",{h:4,i:-1},"He writes from a frigate in the Channel. He is not allowed to say where. Harriet reads the letter to the cat."),
