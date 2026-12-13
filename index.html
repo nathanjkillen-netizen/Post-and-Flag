@@ -10621,7 +10621,16 @@ TV("jonah","tv_jonah_exchange",P,.35,"Three petitions to exchange",
 
 // ---- The rivals: Verrall, Sleath and Dashwood, met again at every stage of a life ----
 const RIVBROKE={verrall:()=>!!S.flags.verr_ruined,sleath:()=>!!S.flags.sleath_broke,dashwood:()=>false};
-const rivMood=id=>S=>{const v=relScore(id);return v>=3?"Between you there is, by now, something very like friendship, and neither has been so imprudent as to say so.":v<=-3?"There has been nothing between you for years but the formalities, and he observes them to the letter.":"Between you there is the old wary civility, which neither of you has ever quite dropped."};
+const rivMood=(id,stage)=>S=>{if(stage&&rivJoin(id)===stage)return "";const v=relScore(id);return v>=3?"Between you there is, by now, something very like friendship, and neither has been so imprudent as to say so.":v<=-3?"There has been nothing between you for years but the formalities, and he observes them to the letter.":"Between you there is the old wary civility, which neither of you has ever quite dropped."};
+// each run, the three rivals are met at different stages of a life, in a different order
+const RIVORD=["mid","lt","cdr","capt","flag"];
+const rivJoin=id=>{
+ if(!S.rivJoin){
+  if(S.part>=2||S.q>1795*4)S.rivJoin={verrall:"mid",sleath:"mid",dashwood:"mid"};
+  else{const st=["mid","lt","cdr"];for(let i=st.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[st[i],st[j]]=[st[j],st[i]]}
+   S.rivJoin={verrall:st[0],sleath:st[1],dashwood:st[2]}}}
+ return S.rivJoin[id]||"mid"};
+const rivMet=(id,stage)=>RIVORD.indexOf(rivJoin(id))<=RIVORD.indexOf(stage);
 const RIVSTAGE={
  mid:()=>S.part===1,lt:()=>S.part===2,
  cdr:()=>S.part===3&&S.rank<=1,capt:()=>S.part===3&&S.rank===2,flag:()=>S.part===3&&S.rank===3&&!S.retired};
@@ -10691,19 +10700,20 @@ const RIVALS=[
 ];
 for(const [id,stage,h,text,opts] of RIVALS){
  const key="rv_"+id+"_"+stage;
- const body=[text,rivMood(id)];
+ const body=[text,rivMood(id,stage)];
  const os=opts.map(([t,fx,res,d,why])=>O(t,fx,res,{do:()=>regAdd(id,d,why)}));
  EVENT[key]=sc(h,body,os,{rich:true,map:"portsmouth",key:h});
  if(stage==="mid"||stage==="lt"){
   const P=stage==="mid"?1:2,rng={verrall:stage==="mid"?[6,16]:[2,6],dashwood:stage==="mid"?[12,24]:[6,10],sleath:stage==="mid"?[20,32]:[10,15]}[id];
-  A(key,P,rng[0],rng[1],()=>!RIVBROKE[id](),h,body,os,{must:true,key:h,at:null});
+  A(key,P,rng[0],rng[1],()=>!RIVBROKE[id]()&&rivMet(id,stage),h,body,os,{must:true,key:h,at:null});
  }
 }
 // in the command years, one rival in about three turns, never two in ten quarters
 const rivalKey=()=>{
  if(S.part!==3||(S.rivQ&&S.q-S.rivQ<6)||Math.random()>.45)return null;
- const l=RIVALS.filter(([id,st])=>st!=="mid"&&st!=="lt"&&RIVSTAGE[st]()&&!RIVBROKE[id]()&&!S.seen["rv_"+id+"_"+st]).map(([id,st])=>"rv_"+id+"_"+st);
- return l.length?l[Math.floor(Math.random()*l.length)]:null};
+ const l=RIVALS.filter(([id,st])=>st!=="mid"&&st!=="lt"&&RIVSTAGE[st]()&&rivMet(id,st)&&!RIVBROKE[id]()&&!S.seen["rv_"+id+"_"+st]);
+ const first=l.filter(([id,st])=>rivJoin(id)===st),pick=(first.length&&Math.random()<.7?first:l);
+ return pick.length?(([id,st])=>"rv_"+id+"_"+st)(pick[Math.floor(Math.random()*pick.length)]):null};
 for(const a of ARC){a.key=a.h;ARCK[a.k]=a}
 const MAPIMG=["portsmouth", "med", "mauritius", "toulon", "boulogne", "america2", "navarino", "texel", "brittany", "westindies", "scilly", "cadiz", "america", "ushant", "atlantic", "torbay", "baltic", "nile", "purbeck", "stjohns", "genoa"];
 const HOUSEIMG=["0", "1", "2", "3", "4", "build"];
