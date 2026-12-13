@@ -3742,18 +3742,42 @@ function scrollSvg(text,y){
  <path d="M-286,6Q0,80 286,6M-286,52Q0,126 286,52" fill="none" stroke="#a8863f" stroke-width="2"/>
  <text font-family="CaslonD,Georgia,serif" font-size="${size}" letter-spacing="1" fill="#2c2014" text-anchor="middle"><textPath href="#${n}p" startOffset="50%">${text}</textPath></text></g>`;
 }
-function armsSvg(a,kept,keptBart){
+const compartmentSvg=(y)=>{
+ let g="";for(let i=0;i<150;i++){const x=48+i*6.1+((i*37)%5),h=9+((i*53)%13),l=((i*29)%9)-4;g+=`M${x},${y+8}q${l*.4},${-h*.55} ${l},${-h}`}
+ return `<g><defs><linearGradient id="cmpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b8a47"/><stop offset=".5" stop-color="#486a33"/><stop offset="1" stop-color="#2b4224"/></linearGradient></defs>
+ <path d="M30,${y+6}Q250,${y-16} 500,${y-10}Q750,${y-16} 970,${y+6}Q980,${y+40} 900,${y+52}Q500,${y+66} 100,${y+52}Q20,${y+40} 30,${y+6}Z" fill="#000" opacity=".22" transform="translate(5,8)"/>
+ <path d="M30,${y+6}Q250,${y-16} 500,${y-10}Q750,${y-16} 970,${y+6}Q980,${y+40} 900,${y+52}Q500,${y+66} 100,${y+52}Q20,${y+40} 30,${y+6}Z" fill="url(#cmpg)" stroke="#22331b" stroke-width="2"/>
+ <path d="${g}" fill="none" stroke="#7fa05a" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+ <path d="M70,${y+30}Q300,${y+22} 500,${y+26}Q700,${y+22} 930,${y+30}" fill="none" stroke="#1f3019" stroke-width="2" opacity=".35"/></g>`};
+// the circlet of the Bath, in crimson with its motto, round the shield
+function circletSvg(cx,cy){
+ const rx=240,ry=262,per=Math.PI*(3*(rx+ry)-Math.sqrt((3*rx+ry)*(rx+3*ry)));
+ const d=`M${cx-rx},${cy}a${rx},${ry} 0 1,1 ${2*rx},0a${rx},${ry} 0 1,1 ${-2*rx},0`;
+ return `<g><defs><linearGradient id="cirg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3263a"/><stop offset=".5" stop-color="#8c1a2c"/><stop offset="1" stop-color="#5e1020"/></linearGradient><path id="cirp" d="${d}"/></defs>
+ <ellipse cx="${cx+5}" cy="${cy+8}" rx="${rx}" ry="${ry}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="44"/>
+ <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="url(#cirg)" stroke-width="44"/>
+ <ellipse cx="${cx}" cy="${cy}" rx="${rx+22}" ry="${ry+22}" fill="none" stroke="#c79a3b" stroke-width="5"/>
+ <ellipse cx="${cx}" cy="${cy}" rx="${rx-22}" ry="${ry-22}" fill="none" stroke="#c79a3b" stroke-width="5"/>
+ <text font-family="CaslonD,Georgia,serif" font-size="33" fill="#e9c768" text-anchor="start" dy="10"><textPath href="#cirp" textLength="${Math.round(per-8)}" lengthAdjust="spacing">TRIA · JUNCTA · IN · UNO · TRIA · JUNCTA · IN · UNO ·</textPath></text></g>`}
+function armsSvg(a,kept,keptBart,keptBath){
  const h=kept===undefined?S.honour||0:kept,hand=kept===undefined?isBart():h===1||!!keptBart,peer=h>=2,F=FIELDS[a.f],M=MOTTOES[a.m],K=CRESTS[a.k][0];
+ const bath=kept===undefined?!!S.bath&&!(S.ruin&&S.ruin.s>=2):!!keptBath,rise=bath?125:0,dx=bath?70:0;
  const img=(n,x,y,w,ht)=>`<image href="arms-${n}.png" x="${x}" y="${y}" width="${w}" height="${ht}" preserveAspectRatio="xMidYMax meet"/>`;
- const top=peer?640:560; // where the shield begins
+ const top=peer?640:560; // where the helm ends and the coronet sits
+ const sh=top+rise;      // where the shield begins
+ const fi=Math.max(0,Math.min(5,a.f|0)),crest=K==="naval"?"naval-crown":"crest-"+K+(K==="stern"||(fi&&["anchor","arm","dolphin"].includes(K))?"-f"+fi:"");
+
+ const sup=!!(a.sup&&(kept!==undefined||supported())),gap=sup?50:0;
  let o="";
- if(a.sup&&(kept!==undefined||supported())){const [l,r]=a.sup.map(i=>SUPPORTERS[i][0]);
-  o+=img("sup-"+l,50,top-60,300,460)+`<g transform="translate(1000,0) scale(-1,1)">${img("sup-"+r,50,top-60,300,460)}</g>`}
+ if(sup)o+=bath?`<g transform="translate(500,0) scale(1.14,1) translate(-500,0)">${compartmentSvg(sh+385)}</g>`:compartmentSvg(sh+385);
+ if(sup){const [l,r]=a.sup.map(i=>SUPPORTERS[i][0]);
+  o+=img("sup-"+l,50-dx,sh-60,300,460)+`<g transform="translate(1000,0) scale(-1,1)">${img("sup-"+r,50-dx,sh-60,300,460)}</g>`}
  o+=img(peer?"helm-peer":"helm-knight",320,225,360,top-225-(peer?75:-12));
- o+=img(K==="naval"?"naval-crown":"crest-"+K,360,10,280,K==="naval"?265:250);
+ o+=img(crest,360,10,280,K==="naval"?265:250);
  if(peer)o+=img("coronet-"+(h===5&&CORONETS.includes("marquess")?"marquess":h===6&&CORONETS.includes("duke")?"duke":["baron","viscount","earl","earl","earl"][h-2]),375,top-130,250,140);
- o+=shieldSvg(F,CHARGES[a.c][1],top+170,hand)+scrollSvg(M[0],top+425);
- return `<svg class="arms" viewBox="0 0 1000 ${top+560}" role="img" aria-label="Your coat of arms: ${CHARGES[a.c][0].toLowerCase()}, ${F[0].toLowerCase()}; crest, ${CRESTS[a.k][1].toLowerCase()}; motto, ${M[0]}${hand?"; the red hand of a baronet":""}" style="display:block;width:100%;max-width:360px;max-height:52vh;height:auto;margin:.5rem auto">${o}</svg>`;
+ if(bath)o+=circletSvg(500,sh+175);
+ o+=shieldSvg(F,CHARGES[a.c][1],sh+170,hand)+scrollSvg(M[0],sh+425+gap);
+ return `<svg class="arms" viewBox="${-dx} 0 ${1000+2*dx} ${sh+560+gap}" role="img" aria-label="Your coat of arms: ${CHARGES[a.c][0].toLowerCase()}, ${F[0].toLowerCase()}; crest, ${CRESTS[a.k][1].toLowerCase()}; motto, ${M[0]}${hand?"; the red hand of a baronet":""}${bath?"; encircled by the motto of the Order of the Bath":""}" style="display:block;width:100%;max-width:360px;max-height:52vh;height:auto;margin:.5rem auto">${o}</svg>`;
 }
 let DRAFT=null;
 const armsPreview=()=>`${armsSvg(DRAFT)}<p class="rec">${MOTTOES[DRAFT.m][0]}: ${MOTTOES[DRAFT.m][1]}.</p>`;
@@ -8800,7 +8824,7 @@ function memoirText(e){
   a?"Arms: "+CHARGES[a.c][0].toLowerCase()+", "+FIELDS[a.f][0].toLowerCase()+"; crest, "+CRESTS[a.k][1].toLowerCase()+"; motto, "+MOTTOES[a.m][0]+" ("+MOTTOES[a.m][1]+")":null,
   "Record: "+e.score+" out of 100","","Post and Flag"].filter(x=>x!==null).join("\n");
 }
-const memoirSheet=e=>`<h1>${esc(e.style)}</h1><p class="sub">${esc(rk(e))}${e.year?", "+e.year:""}. ${esc(e.end)}.</p>${e.arms?armsSvg(e.arms,e.h,e.b):""}${e.paras.map(p=>`<p>${esc(p)}</p>`).join("")}${e.honours.length?`<p>Honours: ${esc(e.honours.join(", "))}</p>`:""}<p>Record: ${e.score} out of 100</p><p class="sub">Post and Flag</p>`;
+const memoirSheet=e=>`<h1>${esc(e.style)}</h1><p class="sub">${esc(rk(e))}${e.year?", "+e.year:""}. ${esc(e.end)}.</p>${e.arms?armsSvg(e.arms,e.h,e.b,/Bath|GCB|KCB|KB/.test((e.honours||[]).join(" "))):""}${e.paras.map(p=>`<p>${esc(p)}</p>`).join("")}${e.honours.length?`<p>Honours: ${esc(e.honours.join(", "))}</p>`:""}<p>Record: ${e.score} out of 100</p><p class="sub">Post and Flag</p>`;
 function memoirAct(k){
  const [what,id]=String(k).split(":");
  const e=MEMOIR&&MEMOIR.id===id?MEMOIR:navyAll().find(x=>x.id===id);
@@ -8829,7 +8853,7 @@ function navyView(){
 function navyOne(id,sure){
  const e=navyAll().find(x=>x.id===id);if(!e)return navyView();
  S=null;
- render(`<!--doc:memoir--><p class="kicker">${esc(rk(e))}${e.year?", "+e.year:""}</p><h2>${esc(e.style)}</h2><h3>${esc(e.end)}</h3>${e.arms?armsSvg(e.arms,e.h,e.b):""}${e.paras.map(p=>`<p>${esc(p)}</p>`).join("")}${e.honours.length?`<p>Honours: ${esc(e.honours.join(", "))}.</p>`:""}<p class="score">Record: <strong>${e.score}</strong> out of 100.</p>
+ render(`<!--doc:memoir--><p class="kicker">${esc(rk(e))}${e.year?", "+e.year:""}</p><h2>${esc(e.style)}</h2><h3>${esc(e.end)}</h3>${e.arms?armsSvg(e.arms,e.h,e.b,/Bath|GCB|KCB|KB/.test((e.honours||[]).join(" "))):""}${e.paras.map(p=>`<p>${esc(p)}</p>`).join("")}${e.honours.length?`<p>Honours: ${esc(e.honours.join(", "))}.</p>`:""}<p class="score">Record: <strong>${e.score}</strong> out of 100.</p>
  ${keepRow(e.id)}
  <div class="row"><button class="plain" data-act="navy" data-k="list">Back to the Navy List</button>${sure?`<button data-act="navy" data-k="gone:${e.id}">Yes, strike this officer off</button>`:`<button class="plain" data-act="navy" data-k="strike:${e.id}">Strike off the list</button>`}</div>`);
 }
