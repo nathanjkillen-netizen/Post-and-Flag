@@ -918,7 +918,7 @@ const DUTIES2=[
  {t:"Work up your seamanship and navigation",fx:{s:5,n:5,i:-2,h:-2}},
  {t:"Look after your people",fx:{men:10,p:-6}},
  {t:"Volunteer for boat service",fx:{d:6,h:-4},active:true},
- {t:"Write home",fx:{h:11,i:-2}},
+ {t:"Write home",fx:{h:11}},
  {t:"Cultivate the admiral’s table",fx:{i:7,p:-20}}
 ];
 const part2=()=>S&&S.part===2;
@@ -5923,7 +5923,7 @@ R1("wife","hi",()=>S.flags.married,"What she did without telling you",["It comes
  O("Take it on, and in both your names",{h:12,men:5,p:-200},"“Both,” says {wife}, and has to look out of the window."),
  O("Tell her that you married very much above yourself",{h:14},"“I have known it for years,” says {wife}, “but one likes to be told.”")]);
 R1("wife","lo",()=>S.flags.married,"A careful hand",["{wife} writes a very legible letter. She has put it so, she says, that you cannot afterwards say you misread. She has been managing alone so long that she is no longer certain where you would fit."],[
- O("Answer that you wish to learn",{h:7,i:-3},"You write for three nights running. What comes back is cautious, and is not a refusal.",{do:mind("wife",5)}),
+ O("Answer that you wish to learn",{h:7},"You write for three nights running. What comes back is cautious, and is not a refusal.",{do:mind("wife",5)}),
  O("Remind her that you have your duty",{c:3,h:-12},"“Yes,” she writes. “You have.”")]);
 const grown=(who,lo)=>()=>{const b=who==="son"?sonBorn():dauBorn();return !!b&&age(b)>=lo&&!(who==="son"&&S.flags.son_lost)};
 R1("son","hi",grown("son",14),"Your son’s opinion",["You hear at third hand that a young man in a company where your name was spoken slightingly stood up, very red, and invited the speaker to say it again."],[
@@ -7133,7 +7133,7 @@ const DUTIES3=[
  {t:"Cruise hard for prizes",fx:{p:1300,d:3,h:-4,men:-4},active:true},
  {t:"Look after your people",fx:{men:10,p:-60}},
  {t:"Perfect the ship",fx:{s:5,n:5,d:2,h:-2,i:-2},ship:{hull:7,smart:6}},
- {t:"Give your time to home",fx:{h:12,i:-2}},
+ {t:"Give your time to home",fx:{h:12}},
  {t:"Cultivate the Admiralty",fx:{i:7,p:-80}}
 ];
 // from the other side of the world one can only write
@@ -9316,7 +9316,7 @@ const FLAGDUTY=[
  {t:"Send your frigates cruising for prizes",fx:{p:1200,d:2,h:-3,men:-3}},
  {t:"Dine your captains in turn",fx:{men:8,c:3,p:-60}},
  {t:"Study the dispatches and the war",fx:{g:6,i:2,h:-2}},
- {t:"Give your time to home",fx:{h:12,i:-2}},
+ {t:"Give your time to home",fx:{h:12}},
  {t:"Write to the Admiralty and to your friends",fx:{i:8,g:2,p:-80}}
 ];
 {const orig=DUTIES3.map(d=>({t:Object.getOwnPropertyDescriptor(d,"t"),fx:Object.getOwnPropertyDescriptor(d,"fx"),ship:d.ship,active:d.active}));
