@@ -7775,14 +7775,22 @@ const ENDS={
  mast:{h:"Before the mast",p:["There is no court martial and no dismissal. There is only the muster book, and a rating that was never given back, and the long ordinary life of a man who is very good at his work and is called by his Christian name.","You are a quartermaster’s mate by thirty and a boatswain’s mate by forty. The captain who rated you down is long dead, and Larkin, if he knew, would call it a fair berth."]},
  passed_over:{h:"Commander, passed over",p:["The letter you wanted never came. You are Captain to your neighbours by courtesy and Commander to the Admiralty, which has a very long memory for some things and none at all for others."]}
 };
+function seniorDead(){
+ const flag=S.rank===3,r=rankName(),h=S.honour||0;
+ const last=h>=2?"The Lords adjourn on the Tuesday with a few words from the woolsack and a vacant place on the red benches.":h===1?"The baronetcy is noticed in the Gazette in the same paragraph as the death, which is as much attention as a baronetcy usually gets.":(S.flags.mp_w||S.flags.mp_g||S.flags.mp_verr)?"The Speaker notes a vacancy, and a writ is moved for the borough.":"The Admiralty’s letter to the family is two lines and perfectly correct.";
+ if(flag)return{h:"The flag comes down",p:["Your flag is struck at the masthead and run up again at half-mast, and every ship in company does the same. The captains come aboard in their best coats. You are committed to the sea from the flagship’s quarterdeck, under the ensign, with the whole squadron’s ensigns at half-mast and minute guns fired until the light fails.",
+  "The Gazette gives you a column and the Naval Chronicle a memoir, which gets your age wrong and your first ship right. Your effects are not sold at the mainmast: they are packed by your secretary and sent home in two chests, with the sword and the telescope on top.",last,"Your name goes to the head of the next Navy List with a small cross beside it, and the officers who dined at your table repeat your remarks on signals for some years, with improvements."]};
+ return{h:"Died in command",p:["Your pendant is struck and hoisted again at half-mast. The first lieutenant reads the service on the quarterdeck, with the hands bareheaded, and you are committed to the sea under the ensign. The log gives it more than one line, though not much more.",
+  "Your effects are sent home to Alverstoke with a letter from the first lieutenant, which is kind, and a list, which is exact.",last]};
+}
 function overView(){
- const e=ENDS[S.over],where=S.part===3?"Commander or captain":S.part===2?"Lieutenant":"Midshipman";
+ const e=(S.over==="dead"&&S.part===3&&S.rank>=1)?seniorDead():ENDS[S.over],where=S.part===3?"Commander or captain":S.part===2?"Lieutenant":"Midshipman";
  const early=Math.min(60,Math.round(((S.d||0)+S.i/2+S.r/4)/12+(S.s+S.n+S.c+S.r)/20+(S.honour||0)*5+(S.bath?4:0)));
  // a career already made in command is not scored as a failure: death costs a tenth of it, a dismissal a quarter
  const score=S.part===3&&(S.over==="dead"||S.over==="dismissed")?Math.max(early,Math.round(careerScore()*(S.over==="dead"?.9:.75))):early;
  const family=S.flags.married?wifeName()+" has the letter by her a long while before she opens it.":(mumGone()?"Harriet":"Your mother")+" has the letter by heart.";
  navyMark();if(S.diff==="hard"&&S.over==="dead"){S.deadSealed=1;try{localStorage.removeItem(KEY)}catch(e){}}
- render(`<!--doc:memoir-->${pic(S.over==="passed_over"?"Passed over":S.over==="yellowed"?"Yellow admiral":"Paid off")}<p class="kicker">The end of your service</p><h2>${esc(e.h)}</h2>${e.p.map(t=>`<p>${esc(t)}</p>`).join("")}<p>${esc(S.over==="dead"?family:"You went to sea with a guinea and a half, and you have "+money(S.p)+" to show for it.")}</p>
+ render(`<!--doc:memoir-->${pic(S.over==="passed_over"?"Passed over":S.over==="yellowed"?"Yellow admiral":(S.over==="dead"&&S.part===3&&S.rank>=1)?"A burial":"Paid off")}<p class="kicker">The end of your service</p><h2>${esc(e.h)}</h2>${e.p.map(t=>`<p>${esc(t)}</p>`).join("")}<p>${esc(S.over==="dead"?family:"You went to sea with a guinea and a half, and you have "+money(S.p)+" to show for it.")}</p>
  <p class="score">Your record: <strong>${score}</strong> out of 100.</p>${S.diff==="hard"&&S.over==="dead"?"<p>This was a hard career, and it ends here. It cannot be resumed, though the Navy List will keep his name.</p>":""}${keepRow(S.listId)}${feedbackBox()}<div class="row"><button class="plain" data-act="navy" data-k="list">The Navy List</button><button class="plain" data-act="title">Begin again</button></div>${about()}`);
  navyEnter(e.h);
 }
