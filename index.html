@@ -4674,7 +4674,7 @@ FM("d_name","dau",23,45,()=>kF("dau_comp"),"Her name on the title",["A bookselle
  O("Bear the cost, and insist upon her name",{h:15,r:4,p:-900},"Her name is on it in full. You buy forty copies and press them on post-captains.",{flag:"dau_book"}),
  O("Let it appear as by an officer",{r:6,p:400,h:-9},"It sells. You are complimented on it for years, which is a refined sort of punishment."),
  O("Let her decide",{h:9,p:-900},"She takes a week, and puts her name.",{flag:"dau_book"})],{art:"parlour",must:true});
-FM("d_aboard","dau",16,30,dauIs,"A passage to Plymouth",["Frances is to take a passage in your ship. Your lieutenants have shaved twice. The master has put a cushion on the signal locker."],[
+FM("d_aboard","dau",16,30,dauIs,"A passage to Plymouth",[()=>dauWed()?"Frances is to take a passage in your ship, her husband having business at Plymouth. Your lieutenants have shaved twice, out of habit, and have been told twice. The master has put a cushion on the signal locker.":"Frances is to take a passage in your ship. Your lieutenants have shaved twice. The master has put a cushion on the signal locker."],[
  O("Let her take the noon sight with the young gentlemen",{h:12,men:5},"Her latitude is the closest of seven. There is a very long silence among the other six."),
  O("Keep her to the great cabin",{c:3,h:-4},"She reads your despatch box from end to end, and offers amendments.")],{art:"quarterdeck"});
 FM("d_ill","dau",16,34,dauIs,"A cough that stays",["Frances has had a cough since November. The physician speaks of a winter in Madeira in the voice physicians use when they do not wish to say why."],[
