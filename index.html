@@ -10753,9 +10753,34 @@ const PROMOPICS=["adm", "rear", "post", "vice"];
 // ---- sound: made in the browser, off until asked for ----
 const SOUND_READY=true; // real recordings only: the synthesised sounds stay switched off
 const SYNTH=false;
-const REAL={bell:"snd-bell.mp3"};
+const REAL={bell:"snd-bell.mp3",gun:"snd-gun.mp3",musket:"snd-musket.mp3",quill:"snd-quill.mp3",page:"snd-page.mp3",seal:"snd-seal.mp3"};
+const RVOL={bell:.5,gun:.55,musket:.6,quill:.8,page:.7,seal:.8};
 const RA={};
-const realPlay=(n,vol)=>{try{if(!REAL[n])return;const a=RA[n]||(RA[n]=new Audio(REAL[n]));a.volume=vol==null?.5:vol;a.currentTime=0;a.play().catch(()=>{})}catch(e){}};
+// the background: one recording at a time, faded in and out as the scene changes
+const AMBF={ship:"snd-ship.mp3",harbour:"snd-harbour.mp3",hamlet:"snd-hamlet.mp3",storm:"snd-storm.mp3"};
+const AMBV={ship:.45,harbour:.5,hamlet:.45,storm:.5};
+const AMBA={};let AMBNOW="",AMBWANT="",AMBT=null;
+function ambTick(){let busy=false;
+ for(const k in AMBA){const a=AMBA[k],tgt=(SND.on&&AMBWANT===k)?AMBV[k]:0;
+  if(Math.abs(a.volume-tgt)>.01){busy=true;a.volume=Math.max(0,Math.min(1,a.volume+(tgt>a.volume?.03:-.03)));
+   if(a.volume>tgt&&tgt===0&&a.volume<.04){a.volume=0}}
+  if(tgt===0&&a.volume===0&&!a.paused)a.pause()}
+ if(!busy){clearInterval(AMBT);AMBT=null}}
+function ambApply(){try{
+ for(const k in AMBA)if(AMBWANT===k&&SND.on&&AMBA[k].paused){const p=AMBA[k].play();if(p&&p.catch)p.catch(()=>{})}
+ if(SND.on&&AMBWANT&&!AMBA[AMBWANT]){const a=new Audio(AMBF[AMBWANT]);a.loop=true;a.volume=0;AMBA[AMBWANT]=a;const p=a.play();if(p&&p.catch)p.catch(()=>{})}
+ if(!AMBT)AMBT=setInterval(ambTick,60)}catch(e){}}
+function ambSet(k){AMBWANT=k;ambApply()}
+function ambFor(html){
+ const id=((html.match(/pic-([a-z0-9-]+)\.jpg/)||[])[1])||"";
+ if(/storm|squall|jury-mast|dismasted|wreck|ninefathoms|casquets/.test(id))return "storm";
+ if(/admiralty|court|lords|commons|secretary|study|hustings|assize|kings-bench|coffee|^inn|ball|theatre|fair$|assembly|levee|callers|antechamber|appointments|^hp-|^t-clerk|^t-papers|^t-patron|^t-asks|^t-ladies|^t-lodging|^t-hearthaccts|^t-will|gazette|delegates|whist|heralds|wall-of-honours|pendant|lodging|e-secretary|e-early|pillory|bailiff|rent-book|proposal|wedding|pigeon|watering/.test(id))return ""
+ if(/^(point|g-point|dockyard|g-dockyard|sally-port|t-quay|west-india|hartigan|wives-gate|bumboat|t-yard|t-foundry|t-moldloft|t-skiff|t-careen|x-partner|x-france|kin-quay|kin-breakwater|kin-ropery|kin-wallgone|kin-dockfire|kin-yellowfever|kin-claimed|kin-merchant|x-chart|hp-signal|t-signalstn|lloyds|counting)/.test(id))return "harbour";
+ if(/cottage|garden|village|parish|church|home|parlour|breakfast|farm|lane|x-house|x-marrow|x-goat|x-collard|x-common|family-table|kittens|orchard|meeting-house|t-kitchen|t-politics|t-retired|t-sailor-home|t-money-parlour|kin-(wife|honey|brough|curacy|major|almanac|milestone|married|beach|sword|soldier|nantes|cough|fever|lighthouse)/.test(id))return "hamlet";
+ if(/berth|cabin|gunroom|gundeck|quarterdeck|mess|aloft|larkin|surgeon|cockpit|taffrail|neptune|fl-|noon-sight|fresh|prize|sail|squadron|convoy|battle|cutting|opp-|fog|calm|chart|chaplain|t-qd|t-mastrig|t-chairdeck|t-deck|t-cutter|t-windsail|t-splicing|t-gunlock|t-gunbook|t-broadside|t-holdsearch|x-(example|duel|fast|asleep|warning|cabletier|tinbox|debt|oldman|marine|prisfrench|bottle|consort|cook|beef|wooding|cod|wreck)|kin-(signal|convoy|battery|corsairs|privateer|plot|hauling|dismasted|pressed|resolute|overdue|brief)/.test(id))return "ship";
+ let at="C";try{at=where()}catch(e){}
+ return at==="H"?"hamlet":"ship"}
+const realPlay=(n,vol)=>{try{if(!REAL[n])return;const a=RA[n]||(RA[n]=new Audio(REAL[n]));a.volume=vol==null?(RVOL[n]==null?.5:RVOL[n]):vol;a.currentTime=0;a.play().catch(()=>{})}catch(e){}};
 const SND={on:false,ctx:null,master:null,amb:null,last:0,seaGain:null,windGain:null};
 try{SND.on=SOUND_READY&&localStorage.getItem("pf_sound")==="1"}catch(e){}
 const sndCtx=()=>{if(SND.ctx)return SND.ctx;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
@@ -10789,7 +10814,7 @@ const SFX={
  coin(){const t=SND.ctx.currentTime;sndTone(t,1760,.35,.12,"triangle");sndTone(t+.07,2349,.5,.1,"triangle")},
  drum(){const t=SND.ctx.currentTime;for(let i=0;i<8;i++)sndTone(t+i*.09,150,.08,.25,"triangle",90)}
 };
-function sfx(n,a){if(!SND.on)return;if(!SYNTH){if(n==="bell")realPlay("bell",.5);return}if(!SND.ctx)return;const now=performance.now();if(now-SND.last<250&&n!=="gun"&&n!=="bell")return;SND.last=now;try{SFX[n](a)}catch(e){}}
+function sfx(n,a){if(!SND.on)return;if(!SYNTH){if(REAL[n])realPlay(n,n==="gun"&&a?.3:null);return}if(!SND.ctx)return;const now=performance.now();if(now-SND.last<250&&n!=="gun"&&n!=="bell")return;SND.last=now;try{SFX[n](a)}catch(e){}}
 // the sea: brown noise swelling slowly, and a thin wind over it
 function seaStart(){const c=SND.ctx;if(!SYNTH||!c||SND.amb)return;
  const mk=(brown,type,fr,q,vol,sec)=>{const s=c.createBufferSource();s.buffer=noiseBuf(c,sec,brown);s.loop=true;const f=c.createBiquadFilter();f.type=type;f.frequency.value=fr;f.Q.value=q;
@@ -10812,20 +10837,38 @@ function seaLevel(){if(!SND.amb)return;const c=SND.ctx,at=(()=>{try{return where
 function soundCue(html){if(!SND.on)return;
  const h=((html.match(/<h2[^>]*>(.*?)<\/h2>/)||[])[1]||"").replace(/<[^>]+>/g,"");
  if(/title|born/.test(html.slice(0,200))&&!h)return;
-  if(/broadside|action|engage|battle|fight|cutting|boarding|storm the|chase|captured|prize|fire!|guns|strike|enemy/i.test(h))setTimeout(()=>sfx("gun",true),350);
- else if(/letter|door|visit|call|caller|dinner|levee/i.test(h))setTimeout(()=>sfx("knock"),300);
+ if(h==="Menu"||/doc:record/.test(html.slice(0,40))&&/How it works|Credits/.test(h))return;
+ if(/boarding|cutting|storm the|landing|skirmish|marines|musket|duel|pistol|common|smuggl|lane|tubs/i.test(h))setTimeout(()=>sfx("musket"),350);
+ else if(/broadside|action|engage|battle|fight|chase|captured|prize|fire!|guns|strike|enemy|corsair|privateer/i.test(h))setTimeout(()=>sfx("gun",true),350);
+ else if(/commission|warrant|appointed|patent|posted|made post|promot|certificate|seal|your flag|orders|flag$/i.test(h))setTimeout(()=>sfx("seal"),400);
+ else if(/letter|write|writing|log\b|journal|despatch|dispatch|report|will\b|memoir|memorial|patron|diary|obituary|account|plot|brief|chart goes|a line in/i.test(h))setTimeout(()=>sfx("quill"),400);
+ else if(/book|almanac|study|read|ledger|papers|navy list|schoolroom|lunar|noon sight|examination|exam|lesson|history|gazette/i.test(h))setTimeout(()=>sfx("page"),300);
  else if(/watch|bell|eight|quarterdeck|night/i.test(h))setTimeout(()=>sfx("bell",2),500);
  else if(/pay|purse|bill|rent|account|agent|subscription|prize money/i.test(h))setTimeout(()=>sfx("coin"),350);
  else if(/muster|drill|march|review/i.test(h))setTimeout(()=>sfx("drum"),300);
- seaLevel()}
+ ambSet(ambFor(html));seaLevel()}
 {const was=render;render=function(h,e){was(h,e);try{soundCue(h)}catch(x){}}}
 function soundButton(){const o=document.getElementById("sndbtn");if(o)o.remove()}
 function soundToggle(){if(!SOUND_READY)return;SND.on=!SND.on;try{localStorage.setItem("pf_sound",SND.on?"1":"0")}catch(e){}
- if(SND.on){if(SYNTH){const c=sndCtx();if(c){if(c.state==="suspended")c.resume();seaStart();seaLevel()}}sfx("bell",1)}else seaLevel()}
-document.addEventListener("click",e=>{if(!SOUND_READY||!SND.on||!SYNTH)return;if(!SND.ctx){const c=sndCtx();if(c){seaStart();seaLevel()}}else if(SND.ctx.state==="suspended")SND.ctx.resume();
+ if(SND.on){if(SYNTH){const c=sndCtx();if(c){if(c.state==="suspended")c.resume();seaStart();seaLevel()}}ambApply();sfx("bell",1)}else{ambApply();seaLevel()}}
+document.addEventListener("click",e=>{if(SOUND_READY&&SND.on&&!SYNTH){if(!AMBWANT){try{AMBWANT=ambFor(document.getElementById("app")?document.getElementById("app").innerHTML:document.body.innerHTML)}catch(x){AMBWANT="ship"}}ambApply();return}if(!SOUND_READY||!SND.on||!SYNTH)return;if(!SND.ctx){const c=sndCtx();if(c){seaStart();seaLevel()}}else if(SND.ctx.state==="suspended")SND.ctx.resume();
  if(e.target.closest&&e.target.closest("button.choice,button[data-act='opt'],button[data-act='choice']"))sfx("pen")},true);
 window.addEventListener("load",soundButton);
 if(document.readyState==="complete")soundButton();
+
+const SND_CREDITS=[
+ ["Large Wooden Ship","PimFeijen","https://freesound.org/s/195193/","CC0"],
+ ["Harbour (20261011_1901)","Benson_Arizona","https://freesound.org/s/876325/","CC BY-NC 4.0"],
+ ["Three cannon shots","originalmaja","https://freesound.org/s/210901/","CC BY-NC 4.0"],
+ ["S21-03 Musket volley","craigsmith","https://freesound.org/s/675623/","CC0"],
+ ["Hamlet morning 01 Bokhoven","klankbeeld","https://freesound.org/s/269199/","CC BY 4.0"],
+ ["Storm at Sea","Codeine","https://freesound.org/s/331435/","CC0"],
+ ["Ink Quill Writing on Parchment ASMR","brktkrgll","https://freesound.org/s/856167/","CC0"],
+ ["Turning Pages 02","AudioSea","https://freesound.org/s/581726/","CC BY 4.0"],
+ ["Wax seal","Cerise_Virtuelle","https://freesound.org/s/759526/","CC0"],
+ ["Three Bells, Ship Time","Benboncan","https://freesound.org/s/77698/","CC BY 4.0"]];
+function creditsView(){
+ render(`<!--doc:record--><p class="kicker">Sound</p><h2>Credits</h2><p>The sounds are recordings from freesound.org, shortened and quietened for the game. Thank you to their makers. The Harbour and Three cannon shots recordings are licensed for non-commercial use only.</p><ul>${SND_CREDITS.map(c=>`<li><a href="${c[2]}" target="_blank" rel="noopener">${c[0]}</a> by ${c[1]} (${c[3]})</li>`).join("")}</ul><div class="row"><button data-act="menu">Back to the menu</button><button class="plain" data-act="resume">Back to the game</button></div>`)}
 
 // A commission: the Admiralty's letter at each step of rank.
 const CM_TITLE={acting:"Mr",lt:"Mr",cdr:"Lieutenant",post:"Commander",line:"Captain",rear:"Captain",vice:"Rear-Admiral",adm:"Vice-Admiral",fleet:"Admiral"};
@@ -11248,7 +11291,7 @@ function ending(){
  <div class="row"><button data-act="part2">Go on to the lieutenant years</button><button class="plain" data-act="copy">Copy code</button><button class="plain" data-act="title">Start again</button></div><p id="msg" role="status"></p>${about()}`);
 }
 function menu(){
- render(`<!--doc:record--><h2>Menu</h2><div class="row"><button data-act="resume">Back to the game</button>${mayShow()?`<button class="plain" data-act="show">${SHOW?"Hide":"Show"} likely effects</button>`:""}${typeof SOUND_READY!=="undefined"&&SOUND_READY?`<button class="plain" data-act="sound" aria-pressed="${SND.on?"true":"false"}">Sound: ${SND.on?"on":"off"}</button>`:""}<button class="plain" data-act="guide">A short guide</button><button class="plain" data-act="title">Return to the start</button></div>
+ render(`<!--doc:record--><h2>Menu</h2><div class="row"><button data-act="resume">Back to the game</button>${mayShow()?`<button class="plain" data-act="show">${SHOW?"Hide":"Show"} likely effects</button>`:""}${typeof SOUND_READY!=="undefined"&&SOUND_READY?`<button class="plain" data-act="sound" aria-pressed="${SND.on?"true":"false"}">Sound: ${SND.on?"on":"off"}</button><button class="plain" data-act="credits">Sound credits</button>`:""}<button class="plain" data-act="guide">A short guide</button><button class="plain" data-act="title">Return to the start</button></div>
  ${part3()&&S.rank===3&&!S.done3&&!S.retired?`<h3>Your flag</h3><p>${S.askRetire?"You have let it be known that you mean to strike your flag. The Admiralty will see to it before long.":"You may stay on the active list as long as you wish. If you are ready to go, you may ask to strike your flag."}</p>${S.askRetire?"":`<div class="row"><button class="plain" data-act="strike">Ask to strike your flag</button></div>`}`:""}
  <h3>Your save</h3><p>The game saves itself in this browser. A code lets you move it elsewhere.</p><textarea id="codeout" rows="4" readonly aria-label="Save code">${code()}</textarea>
  <div><button class="plain" data-act="copy">Copy code</button></div><p id="msg" role="status"></p>${about()}`);
@@ -11261,6 +11304,7 @@ document.addEventListener("click",e=>{
  if(a==="pacc"){if(!part3()||S.done3)return turnView();PLATE=b.dataset.k.split(":")[1];return accAct(b.dataset.k)}
  if(a==="people")return peopleView();
  if(a==="sound"){soundToggle();return menu()}
+ if(a==="credits")return creditsView();
  if(a==="guide")return guideView();
  if(a==="navy")return navyAct(b.dataset.k);
  if(a==="memoir")return memoirAct(b.dataset.k);
