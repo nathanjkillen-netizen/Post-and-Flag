@@ -3570,7 +3570,7 @@ function rawHonour(){
 const surname=()=>S.name.split(" ").pop();
 const rankName=()=>S.ruinEnd||(S.ruin&&S.ruin.s>=2)?"Mr":S.yellow?"Rear-Admiral":S.rank===3?(S.full?"Admiral":S.vice?"Vice-Admiral":"Rear-Admiral"):broad()?"Commodore":S.rank>=1?"Captain":"Commander";
 function styled(){
- const h=S.honour||0,post=[h===1?"Bt":"",S.bath||"",h<2&&(S.flags.mp_w||S.flags.mp_g)&&!(S.ruin&&S.ruin.s>=2)?"MP":""].filter(Boolean).join(", ");
+ const h=S.honour||0,post=[h===1?"Bt":"",S.bath||"",h<2&&(S.flags.mp_w||S.flags.mp_g||S.flags.mp_verr)&&!(S.ruin&&S.ruin.s>=2)?"MP":""].filter(Boolean).join(", ");
  const name=h>=2?(h===4&&S.title?"Earl of "+S.title:["Lord ","Viscount ","Earl ","Marquess of ","Duke of "][h-2]+(h===3?vTitle():h>=5?(S.title||surname()):surname())):(has("courtesy")?"Lord ":h===1||S.bath?"Sir ":"")+S.name;
  return rankName()+" "+name+(post?", "+post:"");
 }
@@ -4122,7 +4122,7 @@ T("fo_last",1807,1813,()=>F("pat_fort"),"A packet from Bath",
 T("ve_seat",1798,1812,()=>F("pat_verr")&&(S.honour||0)<2,"A seat in the House",
  [S=>S.flags.verr_broke?"Sir Roland has not forgiven you the beef, but he has a seat going and a Ministry that wants sailors in it, and he is a man who can swallow a great deal on a quarterly basis.":"Sir Roland offers you his borough. The eleven voters have been consulted, by which he means informed."],
  [O("Take the seat and vote as he wishes",{i:15,r:-6,h:3,p:-600},"You are returned unopposed. You sit three times in the first session, once awake.",{flag:"mp_verr"}),
-  O("Take it on condition of voting your conscience",null,null,{risk:{p:.55,good:[{i:6,r:8},"He is so astonished that he agrees. You discover that you have a conscience on the subject of seamen’s pay and use it freely.",null],bad:[{i:-9},"“Your what?” says Sir Roland, and gives the seat to a nabob."]}}),
+  O("Take it on condition of voting your conscience",null,null,{risk:{p:.55,good:[{i:6,r:8},"He is so astonished that he agrees. You discover that you have a conscience on the subject of seamen’s pay and use it freely.",null],bad:[{i:-9},"“Your what?” says Sir Roland, and gives the seat to a nabob."]},do:went=>{if(went)S.flags.mp_verr=true}}),
   O("Decline, and keep your quarterdeck",{r:6,i:-6},"He remarks that the quarterdeck never got anyone a pension.")]);
 
 T("ve_division",1800,1813,()=>F("mp_verr"),"A division on seamen’s pay",
@@ -6251,7 +6251,7 @@ function nextCreed(){
 function creedLines(){
  const f={e:"On Sundays you read the lesson, and people who served with you come some distance to hear it.",c:"You have your own pew, and sleep in it only during the second lesson.",s:"The rector calls on alternate Mondays to argue with you, and stays to dinner."}[faith()];
  const s={g:"At elections you are still trotted out on the platform, on the Tory side, in your uniform.",w:"The reformers of the county drink your health, and can remember when it was not safe to."}[mySide()];
- const mp=(S.flags.mp_w||S.flags.was_mp==="w")?"You sat for a northern borough on your own money, and spoke for seamen oftener than the House cared for.":(S.flags.mp_g||S.flags.was_mp==="g")?"You sat for a safe borough and voted as you were asked, which you remember less clearly than the ships.":"";
+ const mp=(S.flags.mp_w||S.flags.was_mp==="w")?"You sat for a northern borough on your own money, and spoke for seamen oftener than the House cared for.":(S.flags.mp_g||S.flags.was_mp==="g")?"You sat for a safe borough and voted as you were asked, which you remember less clearly than the ships.":(S.flags.mp_verr||S.flags.was_mp==="v")?"You sat for Sir Roland Verrall’s eleven voters, and voted as he or your conscience required, which was not always the same.":"";
  return [f,s,mp].filter(Boolean);
 }
 
@@ -10160,7 +10160,7 @@ for(const n in FSTEP)FSTEP[n].forEach(([h,b,o,art],j)=>{const key="fs_"+n+"_"+j;
  return r}}
 
 // ---- striking your flag: a peer cannot sit in the Commons ----
-{const o=EVENT.a7.o[1];const peer=()=>{try{return (S.honour||0)>=2}catch(e){return false}},mp=()=>{try{return !!(S.flags.mp_w||S.flags.mp_g)}catch(e){return false}};
+{const o=EVENT.a7.o[1];const peer=()=>{try{return (S.honour||0)>=2}catch(e){return false}},mp=()=>{try{return !!(S.flags.mp_w||S.flags.mp_g||S.flags.mp_verr)}catch(e){return false}};
  Object.defineProperty(o,"t",{configurable:true,enumerable:true,get:()=>peer()?"Take your place in the Lords and speak for seamen":mp()?"Keep your seat in the House and speak for seamen":"Take a seat in Parliament and speak for seamen"});
  Object.defineProperty(o,"after",{configurable:true,enumerable:true,get:()=>peer()?"You are heard with more patience than you had as a commoner, and with rather less attention. Once or twice a bill is altered.":mp()?"You are as dull and persistent as you were, and are now listened to a little more, being an admiral.":"You are dull, persistent and, once or twice, successful."})}
 // ---- the admiral’s captains: the squadron’s opinion of you, in place of a ship’s company ----
@@ -11179,7 +11179,7 @@ function pick0(k,fav){
  remember(sc,o);
  if(o.reg)for(const r of o.reg)regAdd(...r);
  if(o.later){S.due=S.due||[];for(const [key,n] of o.later)S.due.push([key,S.q+n])}
- if(o.do)o.do();
+ if(o.do)o.do(went);
  if(S.part===3)Object.assign(S,PROMOTE[S.cur]);
  let promo=null;if(S.part===3){if(S.rank>rankWas&&S.rank<=3)promo={k:["","post","line","rear"][S.rank],ship:SHIPS[S.rank],col:"Blue"};else if(S.vice&&!viceWas)promo={k:"vice",col:"Blue"}}
  if(S.part===3&&!moved&&S.rank!==rankWas&&S.rank<3)text+=follows();
